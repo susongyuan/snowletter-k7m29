@@ -11,8 +11,8 @@
 <meta property="og:title" content="Sy 的冬至来信 · 赠你一场星河">
 <meta property="og:description" content="一年里最长的夜，想送你一整片星河。">
 <meta property="og:image" content="https://susongyuan.github.io/snowletter-k7m29/wide.webp">
-<link rel="stylesheet" href="style.css?v=5">
-<link rel="stylesheet" href="journey.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="journey.css?v=6">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -21,6 +21,18 @@
 <use href="#arm"/><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
 </g></symbol>
 <symbol id="comet" viewBox="0 0 32 32"><g stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M20 3l2.8 5.6 6.2.9-4.5 4.4 1 6.1-5.5-2.9-5.5 2.9 1-6.1L11 9.5l6.2-.9Z M10 14l-6 6m7 0-7 7m13-4-5 5"/></g></symbol>
+<radialGradient id="mochi" cx=".36" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".6" stop-color="#fffcf3"/><stop offset="1" stop-color="#f5c5a5"/></radialGradient>
+<linearGradient id="plate" x2="0" y2="100%"><stop stop-color="#f4ffff"/><stop offset="1" stop-color="#83bbdc"/></linearGradient>
+<symbol id="riceFace" viewBox="0 0 80 70">
+ <circle cx="40" cy="38" r="28" fill="url(#mochi)" stroke="#d69970" stroke-width="1.5"/>
+ <path d="M21 27Q24 20 31 19" stroke="white" stroke-linecap="round" stroke-width="4" fill="none"/>
+ <g fill="#ffaba1"><ellipse cx="22" cy="44" rx="5.4" ry="3.7"/><ellipse cx="58" cy="44" rx="5.4" ry="3.7"/></g>
+ <path d="M24 38q4-8 9 0m14 0q4-8 9 0" fill="none" stroke="#512e24" stroke-linecap="round" stroke-width="3"/>
+ <path d="M34 43q6 2 12 0c-1 11-11 11-12 0" fill="#c34c4a" stroke="#632f25" stroke-width="1.8" stroke-linejoin="round"/>
+ <g transform="translate(52 14) rotate(20)" fill="#ffbf42" stroke="#eb9132" stroke-width=".7">
+  <circle cy="-4" r="3.6"/><circle cx="4" r="3.6"/><circle cy="4" r="3.6"/><circle cx="-4" r="3.6"/><circle r="2.5" fill="#fff4ac"/>
+ </g>
+</symbol>
 </defs></svg>
 <main id="world" data-act="home">
 <div id="view"><picture><source media="(max-aspect-ratio: 9/10)" srcset="tall.webp"><img id="mountains" src="wide.webp" alt=""></picture><img id="town" src="night.webp" alt=""></div>
@@ -82,17 +94,42 @@
 <p id="recall">忙了一天，记得吃点热乎的。<br>手冷就揣进口袋，困了就早点睡。<br>今天没做完的事，明天再说也好。</p>
 <p>小狐狸说的话，你可以只信一半。<br>但它说我偏心你这件事，是真的。</p>
 <div class="end">下次看晚霞，要不要一起？</div>
-<div class="signature">—— Sy</div>
+<div class="signoff">
+ <div class="signature">—— Sy</div>
+ <button id="tangyuan" aria-label="吃一颗小汤圆" aria-haspopup="dialog" aria-controls="goodWish">
+  <svg viewBox="0 0 80 86" aria-hidden="true">
+   <ellipse cx="40" cy="65" rx="37" ry="11.5" fill="url(#plate)" stroke="#4983ab" stroke-width="1.5"/>
+   <ellipse cx="40" cy="63" rx="31" ry="8" fill="#ffdf9d" stroke="#5290ae" stroke-width="1.4"/>
+   <g class="roundRice"><use href="#riceFace" width="80" height="70"/></g>
+   <path d="M4 66Q40 82 76 66Q69 81 40 81T4 66Z" fill="url(#plate)" stroke="#4882a5" stroke-width="1.4"/>
+   <path d="M12 71Q40 83 68 71" fill="none" stroke="#437a9b" stroke-width="1.5"/>
+  </svg>
+ </button>
+</div>
 <button class="pals" id="hug" aria-label="抱抱小狐狸"><img src="star.webp" alt="抱着星星的小狐狸"><img src="whale.webp" alt="小星鲸"></button>
 </article>
 <div class="actions"><button id="again">再看烟花</button><button id="restart">重新开启</button></div>
 </section>
+<div id="goodWish" role="dialog" aria-modal="true" aria-labelledby="wishTitle" aria-describedby="wishLine" hidden>
+ <div class="sweetNote">
+  <svg viewBox="0 0 112 80" aria-hidden="true">
+   <use href="#riceFace" x="16" y="2" width="80" height="70"/>
+   <path fill="#eb7776" d="M13 39C-10 25 9 19 13 27C21 16 32 29 13 39M96 30C76 18 91 10 96 18C103 7 117 20 96 30"/>
+   <path fill="#ecb247" d="M31 7l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM98 46l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+  </svg>
+  <small id="flavor"></small>
+  <h2 id="wishTitle"></h2>
+  <p id="wishLine"></p>
+  <div class="fromSy">—— Sy</div>
+  <button id="takeWish">收下这份甜</button>
+ </div>
+</div>
 <canvas id="magic" aria-hidden="true"></canvas>
 <div id="flash"></div>
 </main>
 <audio id="song" preload="auto" loop playsinline webkit-playsinline src="song.mp3?v=2"></audio>
-<script src="tales.js?v=5"></script>
-<script src="gift.js?v=5"></script>
-<script src="journey.js?v=5"></script>
-<script src="magic.js?v=5"></script>
+<script src="tales.js?v=6"></script>
+<script src="gift.js?v=6"></script>
+<script src="journey.js?v=6"></script>
+<script src="magic.js?v=6"></script>
 </body></html>

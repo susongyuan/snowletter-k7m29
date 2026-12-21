@@ -202,3 +202,25 @@
  #cover .caption,#cover .en,#cover .hero>div[aria-live]{transition:opacity .2s}
  #world.fox-open #cover .caption,#world.fox-open #cover .en,#world.fox-open #cover .hero>div[aria-live]{opacity:0}
 }
+/* The letter's little edible seal */
+.signoff{position:relative;display:flex;align-items:center;min-height:clamp(46px,6.5vh,63px);margin:4px 0 -5px}
+.signoff .signature{margin:0}
+#tangyuan{position:absolute;left:50%;margin-left:calc(var(--rice) / -2);width:var(--rice);height:var(--rice);--rice:clamp(49px,7.2vh,65px);z-index:2;touch-action:manipulation}
+#tangyuan svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 3px #a963272d)}
+.roundRice{transform-origin:40px 64px;animation:littleHop 3.3s ease-in-out infinite}
+#tangyuan.eaten .roundRice{animation:oneBite .58s both}
+#tangyuan:focus-visible,#takeWish:focus-visible{outline:2px solid #98492b;outline-offset:2px;border-radius:14px}
+@keyframes littleHop{0%,48%,79%,100%{transform:none}54%,73%{transform:scale(1.07,.91)}64%{transform:translateY(-7px) rotate(7deg)}}
+@keyframes oneBite{0%{transform:none}20%{transform:scale(1.1,.84)}52%{transform:translateY(-19px) scale(1.1) rotate(-10deg)}73%{transform:translateY(-12px) scale(.7)}100%{transform:translateY(-15px) scale(0);opacity:0}}
+#goodWish{position:absolute;inset:0;z-index:10;background:#07122a88;display:grid;place-items:center;padding:14px;overflow:auto;touch-action:pan-y;backdrop-filter:blur(4px);animation:mist .24s both}
+@keyframes mist{from{opacity:0}to{opacity:1}}
+.sweetNote{position:relative;width:min(100%,350px);padding:19px 12px 27px;text-align:center;color:#553126;background:radial-gradient(ellipse at top,#fffef6 14%,#fff4dc 88%,#fbe2bf);box-shadow:0 12px 44px #030b2c66;border-radius:23px;animation:rise .4s both}
+.sweetNote:before{content:'';pointer-events:none;position:absolute;inset:7px;border:1px solid #d4a46d99;border-radius:17px}
+.sweetNote svg{width:108px;height:78px;margin:0 auto}
+#flavor{display:block;color:#89512e;letter-spacing:.12em;font-size:14px}
+#goodWish h2{margin:.2em 0;color:#a64732;font-size:clamp(32px,9vw,41px)}
+#goodWish p{font-size:clamp(15px,4.15vw,17px);line-height:1.95;white-space:pre-line}
+.fromSy{font:italic 22px Georgia,serif;color:#a64732;margin:.48em 0 .9em}
+#takeWish{color:#fff7df;background:linear-gradient(130deg,#b8513a,#99372d);border-radius:42px;letter-spacing:.12em;font-size:16px;padding:12px 25px;box-shadow:0 4px 13px #a6493433}
+@media(max-height:440px){.sweetNote{padding:10px 12px 15px}.sweetNote svg{height:50px}.fromSy{margin:6px 0}.sweetNote #takeWish{padding:10px 18px}#goodWish h2{font-size:29px}#goodWish p{line-height:1.54}}
+@media(prefers-reduced-motion:reduce){.roundRice{animation:none}#tangyuan.eaten .roundRice{animation:none;opacity:0}}

@@ -131,3 +131,53 @@ function drawSpecial(t,dt){
  }
  ctx.restore()
 }
+
+// A first wish for every visit, then a different one for each extra tangyuan.
+const sweets=[
+ ['笑口常开','愿你天天开心，天天幸福！\n你一笑，我这边也跟着放晴啦。'],
+ ['心想事成','愿你用心做的事，都有好结果。\n等你的好消息，我请你吃甜的。'],
+ ['平安喜乐','愿你出门有晴天，回家有热饭。\n不管走多远，都有人惦记你。'],
+ ['好事成双','愿你的每一天都藏着小惊喜。\n一份是好运，另一份我来准备。'],
+ ['好梦常伴','愿你今晚睡得香，明早笑着醒。\n梦里那颗最甜的汤圆也留给你。']
+];
+let treatTimer=0,wishNumber=0;
+function closeWish(){
+ clearTimeout(treatTimer);treatTimer=0;
+ $('tangyuan').classList.remove('eaten');
+ $('goodWish').hidden=true;
+ $('letter').inert=false;
+ document.querySelector('header').inert=false
+}
+function clearTreat(){
+ closeWish();wishNumber=0
+}
+function acceptWish(){
+ if($('goodWish').hidden)return;
+ closeWish();$('tangyuan').focus({preventScroll:true})
+}
+$('tangyuan').onclick=()=>{
+ if(phase!=='letter'||treatTimer||!$('goodWish').hidden)return;
+ const btn=$('tangyuan'),r=btn.getBoundingClientRect();
+ btn.classList.add('eaten');
+ magicAt('candy',r.left+r.width/2,r.top+r.height*.45,true);
+ treatTimer=setTimeout(()=>{
+  treatTimer=0;
+  if(phase!=='letter')return;
+  const [title,words]=sweets[wishNumber++%sweets.length];
+  $('flavor').textContent='一颗'+tales[1].picks[souvenirs[1]??0]+'汤圆的祝福';
+  $('wishTitle').textContent=title;
+  $('wishLine').textContent=words;
+  $('goodWish').hidden=false;
+  $('letter').inert=true;
+  document.querySelector('header').inert=true;
+  $('takeWish').focus({preventScroll:true});
+  chime(2)
+ },reduce?0:545)
+};
+$('takeWish').onclick=acceptWish;
+$('goodWish').onclick=e=>{if(e.target===$('goodWish'))acceptWish()};
+document.addEventListener('keydown',e=>{
+ if($('goodWish').hidden)return;
+ if(e.key==='Escape')acceptWish();
+ if(e.key==='Tab'){e.preventDefault();$('takeWish').focus()}
+});

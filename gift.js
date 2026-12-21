@@ -49,6 +49,7 @@ document.onfullscreenchange=()=>{
  $('full').querySelector('path').setAttribute('d',on?'M9 4v5H4m11-5v5h5m0 6h-5v5M4 15h5v5':'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5')
 };
 function show(which){
+ clearTreat();
  hideFox();clearMagic();
  $('friend').hidden=which!=='home';
  phase=world.dataset.act=which;
