@@ -1,5 +1,5 @@
 'use strict';
-let index=0,beat=0,leaving=false,peek=false,answerShown=false;
+let index=0,beat=0,peek=false,answerShown=false;
 let souvenirs=[],found=new Set(),timer=0,automatic=false,collect=0;
 const autoBtn=$('auto'),page=$('pages'),spot=$('glint');
 const photos=tales.map(t=>t.art+'.webp');
@@ -7,19 +7,20 @@ const warmed=[];
 function warm(i){if(!photos[i]||warmed[i])return;const im=new Image();im.src=photos[i];warmed[i]=im}
 warm(0);
 function resetJourney(){
- stopFilm();index=beat=collect=0;souvenirs=[];found.clear();leaving=peek=answerShown=false;
+ stopFilm();priorPage=[];index=beat=collect=0;souvenirs=[];found.clear();peek=answerShown=false;
  $('stops').replaceChildren();page.replaceChildren();$('recall').textContent='';
 }
 function fireColor(){return ['#ff96ac','#ffd17a','#78deff'][souvenirs[4]??1]}
 function startTrip(){show('trip');arrive(0)}
 function arrive(i){
+ clearMagic();
  if(i>=tales.length){
   const taste=tales[1].picks[souvenirs[1]],songLine=['愿落雪替我轻轻说一声晚安。','愿你每次到站，都有人等你。','晚安。明早的第一句早安也给你。'][souvenirs[3]];
   const last=['愿你明天一睁眼，就有好事发生。','辛苦啦，愿你今晚睡得又香又甜。','愿你不用逞强，也有人懂你的心事。'][souvenirs[0]];
   $('recall').textContent=[taste+'馅的汤圆，我记住啦。',last,songLine].join('\n');
   show('wishes');flash();plan(3600);return
  }
- index=i;beat=0;leaving=peek=answerShown=false;
+ index=i;beat=0;peek=answerShown=false;
  const t=tales[i];warm(i+1);$('vista').src=photos[i];$('vista').alt=t.title;
  $('art').style.backgroundImage='url("'+photos[i]+'")';
  $('art').className=t.art;
@@ -36,8 +37,8 @@ function panel(tag,title,copy,buttons,extra=''){
 function renderTrip(){
  const t=tales[index];spot.hidden=peek||!t.egg;
  spot.classList.toggle('seen',found.has(index));
- spot.querySelector('span').textContent=found.has(index)?'再听一遍':'点这里，听 Sy 说';
- if(peek){panel('Sy 写给你的悄悄话  ·  '+(index+2)+' / 4',t.egg[2],t.egg[3], [leaving?t.go:'收好这句话']);return}
+
+ if(peek){panel('Sy 悄悄对你说',t.egg[2],t.egg[3],['收好这句话']);return}
  if(beat===0)panel('冬至夜游  ·  '+t.place,t.title,t.arrival,['解开灯谜']);
  if(beat===1)panel('灯下猜谜  ·  '+t.kind,'猜猜我是谁',t.riddle,t.options,'<div id="help"><button id="hint">给点提示</button><button id="reveal">直接揭晓</button></div>');
  if(beat===2){
@@ -46,12 +47,17 @@ function renderTrip(){
   if(index===4)page.querySelectorAll('.option').forEach((el,k)=>el.style.setProperty('--tone',['#ff96ac','#ffd17a','#78deff'][k]))
  }
  if(beat===3)panel('Sy 想对你说  ·  '+t.picks[souvenirs[index]],['陪你慢慢走','有一颗留给你','月光替你守夜','寄给你的声音','等天色慢慢暗下来'][index],t.replies[souvenirs[index]],[t.go]);
- plan([7000,7800,5500,7450][beat])
+ plan([8400,9500,6500,9000][beat])
 }
 function solve(pass){answerShown=pass;beat=2;chime(index%4);burst(W*.5,H*.38,Math.min(W,H)*.2,60);renderTrip()}
 function respond(k){
  const t=tales[index];
- if(peek){peek=false;if(leaving){arrive(index+1);return}renderTrip();return}
+ if(peek){
+  peek=false;spot.hidden=false;
+  page.replaceChildren(...priorPage);
+  priorPage=[];spot.classList.add('seen');
+  plan([8400,9500,6500,9000][beat]);return
+ }
  if(beat===0){beat=1;chime(1);renderTrip();return}
  if(beat===1){
   if(k===t.key)return solve(false);
@@ -62,7 +68,6 @@ function respond(k){
   souvenirs[index]=k;beat=3;chime(k);burst(.5*W,.36*H,Math.min(W,H)*.24,75,index===4?fireColor():null);
   renderTrip();return
  }
- if(t.egg&&!found.has(index)){leaving=true;spot.click();return}
  chime(2);arrive(index+1)
 }
 page.onclick=e=>{
@@ -71,10 +76,11 @@ page.onclick=e=>{
  else if(b.id==='reveal')solve(true);
  else if(!b.disabled)respond(Number(b.dataset.i))
 };
+let priorPage=[];
 spot.onclick=()=>{
  if(phase!=='trip'||!tales[index].egg)return;
- clearTimeout(timer);peek=true;found.add(index);chime(3);
- const r=spot.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,80,58);renderTrip();plan(8500)
+ clearTimeout(timer);priorPage=Array.from(page.childNodes);peek=true;found.add(index);
+ const r=spot.getBoundingClientRect();magicAt(['paws','dumpling','crystal'][index],r.left+r.width/2,r.top+r.height/2,true);renderTrip();plan(9900)
 };
 function plan(delay){
  clearTimeout(timer);
@@ -82,7 +88,7 @@ function plan(delay){
 }
 function stepFilm(){
  if(!automatic||document.hidden)return;
- if(phase==='home'){if(!busy)$('start').click();return}
+ if(phase==='home'){if(!busy&&$('secret').hidden)$('start').click();return}
  if(phase==='trip'){respond(peek?0:beat===1?tales[index].key:beat===2?[1,1,0,2,0][index]:0);return}
  if(phase==='wishes'){
   const next=lights.find(b=>!b.classList.contains('lit'));

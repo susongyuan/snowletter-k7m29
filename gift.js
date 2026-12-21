@@ -49,6 +49,8 @@ document.onfullscreenchange=()=>{
  $('full').querySelector('path').setAttribute('d',on?'M9 4v5H4m11-5v5h5m0 6h-5v5M4 15h5v5':'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5')
 };
 function show(which){
+ hideFox();clearMagic();
+ $('friend').hidden=which!=='home';
  phase=world.dataset.act=which;
  $('art').hidden=which!=='trip';
  $('auto').hidden=which==='home'||which==='letter';
@@ -63,30 +65,63 @@ function flash(){
 function reset(){
  resetJourney();
  timers.forEach(clearTimeout);timers=[];busy=false;
- $('flash').classList.remove('on');setGreeting('whisper');
+ $('flash').classList.remove('on');setGreeting(false);
  lit.clear();particles=[];lanterns=[];warp=0;
  lights.forEach(b=>{b.className='';b.setAttribute('aria-pressed','false')});
- $('lights').className='';$('release').hidden=true;$('guide').textContent='轻触天灯，收下藏在里面的悄悄话';
+ $('lights').className='';$('release').hidden=true;$('guide').textContent='点亮天灯，收下 Sy 给你的三个心愿';
  setNote(['whale','小星鲸','把一路捡到的星光，交给天灯吧。']);show('home')
 }
 $('home').onclick=$('restart').onclick=reset;
-function setGreeting(id){
- opened=id!=='whisper';
- for(const name of ['whisper','first','teaPun'])$(name).hidden=name!==id;
- $('startText').textContent=opened?'点亮星河':'拆开 Sy 的信';
- $('friend').setAttribute('aria-label',opened?'再听 Sy 说一句':'听小狐狸转交 Sy 的第一句话');
- $('cover').classList.toggle('opened',opened);
- $('friend').querySelector('img').src=opened?'star.webp':'fox.webp'
+function setGreeting(on){
+ opened=on;
+ $('lead').hidden=on;
+ $('first').hidden=!on;
+ $('startText').textContent=on?'点亮星河':'拆开 Sy 的信';
+ $('cover').classList.toggle('opened',on);
 }
 function readGreeting(){
  if(busy)return;
- setGreeting(!opened||!$('teaPun').hidden?'first':'teaPun');
- chime(2);const r=$('friend').getBoundingClientRect();
- burst(r.left+r.width/2,r.top+r.height/2,66,35);
+ setGreeting(true);
+ magicAt('whale',W*.53,H*.48);
  plan(8300)
 }
-$('friend').onclick=readGreeting;
+function hideFox(){
+ if($('secret').hidden)return;
+ $('secret').hidden=true;
+ world.classList.remove('fox-open');
+ $('friend').setAttribute('aria-expanded','false');
+ if(phase==='home')plan(7600)
+}
+function foxLine(again){
+ $('whisper').hidden=again;
+ $('teaPun').hidden=!again;
+ $('secretTitle').textContent=again?'Sy 还说了句……':'小狐狸小声说';
+}
+$('friend').onclick=()=>{
+ if(busy)return;
+ if(!$('secret').hidden)return hideFox();
+ clearTimeout(timer);
+ foxLine(false);
+ $('secret').hidden=false;
+ world.classList.add('fox-open');
+ $('friend').setAttribute('aria-expanded','true');
+ const r=$('friend').getBoundingClientRect();
+ magicAt('paws',r.x+r.width/2,r.bottom)
+};
+$('pun').onclick=()=>{
+ foxLine(!$('whisper').hidden);
+ const r=$('pun').getBoundingClientRect();
+ magicAt('candy',r.left+r.width/2,r.bottom)
+};
+$('dismiss').onclick=hideFox;
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('secret').hidden){hideFox();$('friend').focus()}
+});
+document.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('#secret,#friend'))hideFox()
+},true);
 $('start').onclick=()=>{
+ hideFox();
  if(!opened)return readGreeting();
  if(busy)return;busy=true;chime();warp=1;flash();
  later(()=>{startTrip();busy=false},reduce?0:480);
@@ -98,7 +133,8 @@ function setNote([src,alt,line]){
 lights.forEach((b,i)=>b.onclick=()=>{
  if(busy)return;
  lit.add(i);b.classList.add('lit');b.setAttribute('aria-pressed','true');
- setNote(notes[i]);chime(i+1);const box=b.getBoundingClientRect();burst(box.left+box.width/2,box.top+box.height/2,box.width*1.1,55);
+ setNote(notes[i]);const box=b.getBoundingClientRect();
+ magicAt(['lantern','candy','crystal'][i],box.left+box.width/2,box.top+box.height/2);
  $('guide').textContent=lit.size===3?'三盏灯都亮了，许个愿吧。':lit.size===1?'还藏着两句悄悄话':'再点亮最后一盏吧';
  $('release').hidden=lit.size!==3;
 });
@@ -151,11 +187,12 @@ function burst(x,y,r,n,tint){
 }
 let lastTouch=0;
 world.addEventListener('pointerdown',e=>{
- if(e.target.closest('button')||phase==='letter'||busy)return;
- burst(e.clientX,e.clientY,Math.min(W,H)*.25,88);play();asked=true;chime(Math.floor(rand()*4));
+ if(e.target.closest('button,#secret')||phase==='letter'||busy)return;
+ play();asked=true;sceneTap(e.clientX,e.clientY)
 });
 world.addEventListener('pointermove',e=>{
- if(reduce||phase==='letter'||e.timeStamp-lastTouch<14||particles.length>900)return;lastTouch=e.timeStamp;
+ if(reduce||phase==='letter'||e.target.closest('#secret')||e.timeStamp-lastTouch<14||particles.length>900)return;lastTouch=e.timeStamp;
+ if(e.buttons||e.pointerType==='touch')drawTrail(e.clientX,e.clientY);
  for(let i=0;i<4;i++)spark(e.clientX,e.clientY,(rand()-.5)*72,(rand()-.65)*75,colors[i%2],.4+rand()*.65,4+rand()*6,99)
 });
 function makeLantern(fresh){

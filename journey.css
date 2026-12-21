@@ -13,10 +13,6 @@
 #stops .here{color:#ffe299;border-color:currentColor;text-shadow:0 1px 6px #010827}
 #stops .passed{color:#ffecbd}
 #glint{width:64px;height:64px;position:absolute;display:grid;place-items:center;margin:-32px;top:calc(var(--y) * 100%);left:calc(var(--x) * 100%);z-index:2}
-#glint:before,#glint:after{content:'';position:absolute;inset:20%;border:1.7px solid #fff5c9;border-radius:100%;animation:ripple 2.6s ease-out infinite;box-shadow:0 0 11px #ffa700,inset 0 0 12px #ffa716}
-#glint:after{animation-delay:-1.3s}
-#glint.seen{opacity:.36}
-@keyframes ripple{0%{opacity:0;transform:scale(.28)}20%{opacity:1}95%,100%{opacity:0;transform:scale(1.5)}}
 #pages{position:absolute;bottom:0;left:0;width:100%;max-height:62%;padding:17px 3vw max(5vh,env(safe-area-inset-bottom));overflow:auto;touch-action:pan-y;scrollbar-width:none}
 .entry{animation:rise .55s both;text-shadow:0 1px 6px #030927,0 0 12px #061537}
 .entry small{font-size:14px;letter-spacing:.15em;color:#ffe19b}
@@ -35,8 +31,7 @@
 @media(max-aspect-ratio:9/10){
  #watch{top:auto;bottom:2.7%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;background:none}
  .hint{display:none}
- #world[data-act=home] #friend.talk~*{display:none}
- #world[data-act=home] .chat #watch{visibility:hidden}
+ 
  #world:not([data-act=home]) nav{gap:7px}
  #world:not([data-act=home]) .round{height:36px;width:36px}
  #world:not([data-act=home]) header{left:4vw;right:4vw}
@@ -89,21 +84,12 @@
 @media(max-width:350px){#stops{font-size:13px}}
 /* The fox delivers Sy's opening line before the journey. */
 .caption{display:flex;align-items:center;gap:clamp(12px,1.55vw,32px)}
-#cover #friend{position:static;margin:0;filter:drop-shadow(0 3px 10px #02132988);border:0}
-#cover #friend img{width:min(7vw,12vh);max-height:none}
 #cover .hero{top:51%;left:7.4%}
 #cover .hero h1{font-size:min(8.3vw,14vh);margin:.12em 0}
 #cover .hero p{font-size:clamp(16px,min(1.36vw,2.6vh),26px);letter-spacing:.035em;line-height:1.87;animation:rise .55s both}
 #cover .hero .by{font:italic 1.2em Georgia,serif;color:var(--gold)}
 #cover #start{margin-top:3.9vh}
 #cover #watch{position:static;margin:1.6vh auto 0 7px;background:#04113588;min-height:36px}
-#glint span{position:absolute;top:100%;white-space:nowrap;font-size:14px;color:#ffecbe;padding:7px 12px;border-radius:24px;background:#041532df;border:1px solid #ffe0a699;text-shadow:none;box-shadow:0 1px 10px #101a3355}
-#glint.seen{opacity:.85}
-#glint.seen span{visibility:hidden}
-#glint.seen:focus-visible span{visibility:visible}
-#art.lanes ~ #trip #glint span{right:0}
-#art.tea ~ #trip #glint span{top:auto;bottom:100%}
-#art.deer ~ #trip #glint span{left:80%;top:16%}
 #letter .end{font-size:1.28em;margin-top:.67em;line-height:1.45}
 .signature{color:#a13a2a;font:italic 1.52em Georgia,serif;margin-top:.32em}
 #letter .pals{bottom:0;right:2.9%;width:28%}
@@ -116,14 +102,11 @@
  #cover .en{display:none}
  .caption{justify-content:center;gap:5vw;margin-bottom:1vh}
  #cover .hero h1{font-size:min(18vw,8.1vh);margin:0}
- #cover #friend img{width:min(16vw,7.6vh)}
  #cover .hero p{font-size:clamp(16px,min(4.33vw,2.32vh),23px);line-height:1.68;letter-spacing:.01em}
  #cover #watch{position:fixed;margin:0;bottom:max(2.4%,env(safe-area-inset-bottom));background:#0614394a}
  #cover #start{margin:0 auto;bottom:max(11.8%,calc(46px + env(safe-area-inset-bottom)))}
  #world[data-act=home] .brand{font-size:15px;letter-spacing:.095em}
  #world:not([data-act=home]) .brand{font-size:14px;letter-spacing:.035em;gap:4px}
- #art.deer ~ #trip #glint span{left:69%;top:56%}
- #art.tea ~ #trip #glint span{left:90%;bottom:auto;top:1%}
  #letter article{padding:1.6em 1.25em;line-height:1.76}
  .bless p{font-size:16px;letter-spacing:.02em}
  #story{bottom:6%}
@@ -134,7 +117,6 @@
  #world:not([data-act=home]) .brand svg{display:none}
  #world:not([data-act=home]) nav{gap:5px}
  #world:not([data-act=home]) .round{width:34px;height:34px}
- #art.deer ~ #trip #glint span,#art.tea ~ #trip #glint span{font-size:13px;padding:6px 8px}
 }
 @media(max-height:720px) and (orientation:portrait){
  #cover .hero{top:11%}
@@ -144,7 +126,6 @@
  #letter article p{margin-top:.86em}
  #story #message p{line-height:1.68;font-size:min(4.33vw,16px)}
  #world[data-act=home] .hero h1{font-size:7.4vh}
- #art.tea ~ #trip #glint span{left:74%}
 }
 @media(max-height:600px) and (orientation:portrait){
  #cover .hero{top:11.5%}
@@ -155,16 +136,69 @@
 }
 @media(min-aspect-ratio:901/1000){
  #world[data-act=home] #shade{background:linear-gradient(90deg,#010a2dd9,transparent 54%),linear-gradient(0deg,#04133466,transparent 20%)}
- #art.deer ~ #trip #glint span{left:30%;top:100%}
 }
 @media(max-height:590px) and (orientation:landscape){
  #cover .hero{top:55%;left:6%}
  #cover .hero h1{font-size:12vh;margin:0 0 .07em}
  #cover .hero p{font-size:15px;line-height:1.53}
- #cover #friend img{width:11vh}
  #cover .en{display:none}
  #cover #watch{font-size:13px;margin-top:1vh;min-height:32px}
  #cover #start{margin-top:2.7vh}
  #story #message p{line-height:1.45;font-size:15px}
- #art.deer ~ #trip #glint span{left:65%;top:12%}
+}
+/* The fox is a small, touchable part of the scene. */
+#magic{z-index:4;pointer-events:none}
+#friend{width:49px;height:49px;position:relative;display:grid;place-items:center}
+#friend img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 7px #ffc97773);animation:listen 5s ease-in-out infinite;transform-origin:50% 95%}
+#friend[aria-expanded=true] img{animation:none;transform:rotate(-9deg)}
+@keyframes listen{0%,60%,100%{transform:translateY(0) rotate(0)}68%,81%{transform:translateY(-2px) rotate(7deg)}75%{transform:translateY(-4px) rotate(4deg)}}
+#secret{position:absolute;right:0;top:calc(100% + 14px);pointer-events:auto;text-shadow:none;font-size:clamp(16px,1.21vw,21px);max-width:94vw;box-sizing:border-box;background:linear-gradient(125deg,#fffef6,#ffefd5);border-radius:19px 7px 19px 19px;color:#482c29;box-shadow:0 18px 54px #030b32a6,0 0 0 1px #f5d9a7 inset;padding:1em 1.38em 1.25em;transform-origin:94% 0;animation:unfold .42s both}
+#secret:before{content:'';background:#fff6e5;width:15px;height:15px;position:absolute;top:-6px;right:17px;transform:rotate(45deg);border-radius:2px}
+#secret p{line-height:1.9;white-space:nowrap;animation:rise .42s both}
+#secret .says{display:flex;align-items:center;color:#9f4833;gap:.35em;margin-bottom:.5em;font:1.36em var(--brush)}
+#pun img{width:1.9em;height:1.9em;object-fit:contain;display:block}
+#dismiss{position:absolute;top:6px;right:6px;width:38px;height:38px;color:#9c795b;font:24px/1 sans-serif}
+@keyframes unfold{from{opacity:0;transform:translateY(-8px) scale(.84)}to{opacity:1;transform:none}}
+#glint:before,#glint:after{content:'';position:absolute;pointer-events:none;border-radius:100%;animation:ember 3.9s ease-in-out infinite}
+#glint:before{inset:5%;background:radial-gradient(circle,#fff8de 1%,#fff4aecc 8%,#ffc14e78 22%,#ffb82d00 68%);mix-blend-mode:screen}
+#glint:after{inset:35%;background:#ffffe9;clip-path:polygon(50% 0%,58% 39%,100% 50%,58% 58%,50% 100%,42% 58%,0% 50%,42% 39%)}
+#glint.seen{opacity:.24}
+#art.deer ~ #trip #glint:before{filter:hue-rotate(120deg)}
+@keyframes ember{0%,100%{opacity:.24;transform:scale(.74)}38%{opacity:.64;transform:scale(1)}48%,74%{opacity:.95;transform:scale(1.2)}62%{opacity:.44;transform:scale(.85)}}
+#cover:not(.opened) .hero h1{font-size:min(10vw,16.5vh)}
+#cover:not(.opened) #lead{font-size:clamp(20px,min(1.8vw,3.3vh),34px);line-height:1.78;letter-spacing:.1em}
+#hug{z-index:2;cursor:pointer}
+#hug img{pointer-events:none}
+@media(max-aspect-ratio:9/10){
+ #friend{width:42px;height:42px}
+ #secret{font-size:clamp(14px,4.05vw,19px);padding:.85em 1.12em 1.16em;max-width:90vw}
+ #secret:before{right:13px}
+ #cover:not(.opened) .hero{top:11%}
+ #cover:not(.opened) .en{display:block}
+ #cover:not(.opened) .hero h1{font-size:min(22vw,10.8vh);margin:.08em 0 0}
+ #cover:not(.opened) #lead{font-size:clamp(16px,2.1vh,23px);line-height:1.65}
+ #cover.opened .hero{top:11.8%}
+ #world[data-act=home] .brand{gap:5px}
+}
+@media(max-width:360px){
+ #secret{padding:.7em .84em 1em;font-size:14px}
+ #world[data-act=home] nav{gap:5px}
+ #world[data-act=home] .round{width:35px;height:35px}
+ #world[data-act=home] .brand{font-size:14px}
+}
+@media(max-width:307px){#secret p{white-space:normal}#world[data-act=home] .brand svg{display:none}}
+@media(orientation:landscape) and (max-height:560px){
+ #friend{width:38px;height:38px}
+ #cover:not(.opened) .hero h1{font-size:14vh}
+ #cover:not(.opened) #lead{font-size:16px;line-height:1.55}
+ #secret{font-size:15px;padding:.6em 1.2em .85em}
+ #secret p{line-height:1.7}
+}
+@media(hover:hover){#glint:hover:before{animation:none;transform:scale(1.35)}#friend:hover img{filter:drop-shadow(0 0 10px #ffc47d)}}
+@media(prefers-reduced-motion:reduce){#glint:before,#glint:after{animation:none}}
+#glint:not(.seen){cursor:pointer}
+#glint:not(.seen):after{filter:drop-shadow(0 0 4px #fff1ae)}
+@media(max-aspect-ratio:9/10){
+ #cover .caption,#cover .en,#cover .hero>div[aria-live]{transition:opacity .2s}
+ #world.fox-open #cover .caption,#world.fox-open #cover .en,#world.fox-open #cover .hero>div[aria-live]{opacity:0}
 }
