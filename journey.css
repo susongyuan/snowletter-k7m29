@@ -87,3 +87,84 @@
  #art.tea ~ #trip #glint{top:calc(38% + max(100vh,108.44vw) * .076)}
 }
 @media(max-width:350px){#stops{font-size:13px}}
+/* The fox delivers Sy's opening line before the journey. */
+.caption{display:flex;align-items:center;gap:clamp(12px,1.55vw,32px)}
+#cover #friend{position:static;margin:0;filter:drop-shadow(0 3px 10px #02132988);border:0}
+#cover #friend img{width:min(7vw,12vh);max-height:none}
+#cover .hero{top:51%;left:7.4%}
+#cover .hero h1{font-size:min(8.3vw,14vh);margin:.12em 0}
+#cover .hero p{font-size:clamp(16px,min(1.36vw,2.6vh),26px);letter-spacing:.035em;line-height:1.87;animation:rise .55s both}
+#cover .hero .by{font:italic 1.2em Georgia,serif;color:var(--gold)}
+#cover #start{margin-top:3.9vh}
+#cover #watch{position:static;margin:1.6vh auto 0 7px;background:#04113588;min-height:36px}
+#glint span{position:absolute;top:100%;white-space:nowrap;font-size:14px;color:#ffecbe;padding:7px 12px;border-radius:24px;background:#041532df;border:1px solid #ffe0a699;text-shadow:none;box-shadow:0 1px 10px #101a3355}
+#glint.seen{opacity:.85}
+#glint.seen span{visibility:hidden}
+#glint.seen:focus-visible span{visibility:visible}
+#art.lanes ~ #trip #glint span{right:0}
+#art.tea ~ #trip #glint span{top:auto;bottom:100%}
+#art.deer ~ #trip #glint span{left:80%;top:16%}
+#letter .end{font-size:1.28em;margin-top:.67em;line-height:1.45}
+.signature{color:#a13a2a;font:italic 1.52em Georgia,serif;margin-top:.32em}
+#letter .pals{bottom:0;right:2.9%;width:28%}
+#letter article{padding:1.85em;line-height:1.72}
+#letter .actions{gap:16px}
+#letter #recall{white-space:pre-line}
+#story #message p{letter-spacing:.02em;font-size:clamp(16px,1.86vh,23px)}
+@media(max-aspect-ratio:9/10){
+ #cover .hero{top:10%;left:0}
+ #cover .en{display:none}
+ .caption{justify-content:center;gap:5vw;margin-bottom:1vh}
+ #cover .hero h1{font-size:min(18vw,8.1vh);margin:0}
+ #cover #friend img{width:min(16vw,7.6vh)}
+ #cover .hero p{font-size:clamp(16px,min(4.33vw,2.32vh),23px);line-height:1.68;letter-spacing:.01em}
+ #cover #watch{position:fixed;margin:0;bottom:max(2.4%,env(safe-area-inset-bottom));background:#0614394a}
+ #cover #start{margin:0 auto;bottom:max(11.8%,calc(46px + env(safe-area-inset-bottom)))}
+ #world[data-act=home] .brand{font-size:15px;letter-spacing:.095em}
+ #world:not([data-act=home]) .brand{font-size:14px;letter-spacing:.035em;gap:4px}
+ #art.deer ~ #trip #glint span{left:69%;top:56%}
+ #art.tea ~ #trip #glint span{left:90%;bottom:auto;top:1%}
+ #letter article{padding:1.6em 1.25em;line-height:1.76}
+ .bless p{font-size:16px;letter-spacing:.02em}
+ #story{bottom:6%}
+ #story:has(#release:not([hidden])) #message img{width:min(26vw,11.5vh)}
+}
+@media(max-width:375px){
+ #world:not([data-act=home]) .brand{font-size:13px}
+ #world:not([data-act=home]) .brand svg{display:none}
+ #world:not([data-act=home]) nav{gap:5px}
+ #world:not([data-act=home]) .round{width:34px;height:34px}
+ #art.deer ~ #trip #glint span,#art.tea ~ #trip #glint span{font-size:13px;padding:6px 8px}
+}
+@media(max-height:720px) and (orientation:portrait){
+ #cover .hero{top:11%}
+ #cover .hero p{font-size:min(4.5vw,16px);line-height:1.54}
+ #cover .caption{margin-bottom:.75vh}
+ #letter article{line-height:1.54;padding:1.25em 1.16em}
+ #letter article p{margin-top:.86em}
+ #story #message p{line-height:1.68;font-size:min(4.33vw,16px)}
+ #world[data-act=home] .hero h1{font-size:7.4vh}
+ #art.tea ~ #trip #glint span{left:74%}
+}
+@media(max-height:600px) and (orientation:portrait){
+ #cover .hero{top:11.5%}
+ #cover .hero p{font-size:min(4.5vw,15px);line-height:1.46}
+ #cover .caption{margin-bottom:.5vh}
+ #letter{padding-top:58px}
+ #world[data-act=home] .brand{font-size:14px}
+}
+@media(min-aspect-ratio:901/1000){
+ #world[data-act=home] #shade{background:linear-gradient(90deg,#010a2dd9,transparent 54%),linear-gradient(0deg,#04133466,transparent 20%)}
+ #art.deer ~ #trip #glint span{left:30%;top:100%}
+}
+@media(max-height:590px) and (orientation:landscape){
+ #cover .hero{top:55%;left:6%}
+ #cover .hero h1{font-size:12vh;margin:0 0 .07em}
+ #cover .hero p{font-size:15px;line-height:1.53}
+ #cover #friend img{width:11vh}
+ #cover .en{display:none}
+ #cover #watch{font-size:13px;margin-top:1vh;min-height:32px}
+ #cover #start{margin-top:2.7vh}
+ #story #message p{line-height:1.45;font-size:15px}
+ #art.deer ~ #trip #glint span{left:65%;top:12%}
+}

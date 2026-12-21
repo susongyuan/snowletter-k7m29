@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#041437">
-<title>冬至 · 赠你一场星河</title>
+<title>Sy 的冬至来信 · 赠你一场星河</title>
 <link rel="icon" href="star.webp">
-<meta name="description" content="小狐狸捎来了一份冬至礼物，等你点亮。">
+<meta name="description" content="小狐狸替 Sy 捎来一封信，里面藏着四句悄悄话。">
 <meta name="robots" content="noindex,nofollow">
-<meta property="og:title" content="冬至 · 赠你一场星河">
-<meta property="og:description" content="小狐狸捎来了一份冬至礼物，等你点亮。">
+<meta property="og:title" content="Sy 的冬至来信 · 赠你一场星河">
+<meta property="og:description" content="小狐狸替 Sy 捎来一封信，里面藏着四句悄悄话。">
 <meta property="og:image" content="https://susongyuan.github.io/snowletter-k7m29/wide.webp">
-<link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="journey.css">
+<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="journey.css?v=4">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -26,7 +26,7 @@
 <div id="view"><picture><source media="(max-aspect-ratio: 9/10)" srcset="tall.webp"><img id="mountains" src="wide.webp" alt=""></picture><img id="town" src="night.webp" alt=""></div>
 <div id="art" hidden><img id="vista" alt=""></div><div id="shade"></div><canvas id="sky" aria-hidden="true"></canvas>
 <header>
-<div class="brand"><svg><use href="#snow"/></svg>冬日来信</div>
+<div class="brand"><svg><use href="#snow"/></svg>Sy 的冬日来信</div>
 <nav>
 <button class="round" id="auto" aria-label="自动放映" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M7 4L20 12 7 20Z"/></svg></button>
 <button class="round" id="music" aria-label="开启音乐" aria-pressed="false">
@@ -38,37 +38,45 @@
 <section id="cover">
 <div class="hero">
 <div class="en">WINTER SOLSTICE</div>
+<div class="caption">
 <h1>冬至<span class="seal">安好</span></h1>
-<p>一年里最长的夜，<br>想送你一整片星河。</p>
-<button class="gold" id="start"><svg><use href="#comet"/></svg>点亮星河</button>
+<button id="friend" aria-label="听小狐狸转交 Sy 的第一句话"><img src="fox.webp" alt="捧着汤圆的小狐狸"></button>
 </div>
-<button id="watch"><svg viewBox="0 0 20 20"><path d="M5 3L17 10 5 17Z" fill="currentColor"/></svg>自动放映 · 3 分 40 秒</button>
+<div aria-live="polite">
+<p id="whisper">嘘，有个人平时嘴挺硬的。<br>今天倒是拜托我，给你送了好多好多话。<br>他还特意叮嘱我，别表现得太明显。<br>我尽量吧～</p>
+<p id="first" hidden>其实我也没那么喜欢过节。<br>就是觉得，过节的时候，<br>可以名正言顺地对你好一点。<br><span class="by">—— Sy</span></p>
+<p id="teaPun" hidden>知道我在喝什么茶吗？<br>没话找茶。<br>就是想多跟你聊一会儿嘛。<br><span class="by">—— Sy</span></p>
+</div>
+<button class="gold" id="start"><svg><use href="#comet"/></svg><span id="startText">拆开 Sy 的信</span></button>
+<button id="watch"><svg viewBox="0 0 20 20"><path d="M5 3L17 10 5 17Z" fill="currentColor"/></svg>自动放映 · 约 3 分 40 秒</button>
+</div>
 <div class="hint"><svg viewBox="0 0 24 24"><path d="M9 12V6a1.6 1.6 0 0 1 3.2 0v6-2a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v3c0 2-1.5 4-2 5h-9l-6-7a1.7 1.7 0 0 1 2.4-2.4L9 14Zm-4-4a5.8 5.8 0 1 1 11-1"/></svg>轻触夜空，绽放烟花</div>
-<button id="friend" aria-label="和小狐狸说话"><span id="bubble" aria-live="polite">嘘，有礼物给你</span><img src="fox.webp" alt="捧着汤圆的小狐狸"></button>
+
 </section>
 <section id="trip" hidden>
  <div id="stops"></div>
- <button id="glint" aria-label="摸摸这处微光" hidden></button>
+ <button id="glint" aria-label="听 Sy 的悄悄话" hidden><span>Sy 的悄悄话</span></button>
  <div id="pages" aria-live="polite"></div>
 </section>
 <section hidden id="wishes">
-<div class="banner"><h2>三盏灯，等你回来</h2><p id="guide">轻触天灯，收下藏在里面的悄悄话</p></div>
+<div class="banner"><h2>三盏灯，等你回来</h2><p id="guide">点亮天灯，收下 Sy 给你的三个心愿</p></div>
 <div id="lights"><button aria-label="点亮暖灯"><i>暖</i></button><button aria-label="点亮甜灯"><i>甜</i></button><button aria-label="点亮梦灯"><i>梦</i></button></div>
 <div id="story" aria-live="polite"><div id="message"><img src="whale.webp" alt="小星鲸"><p>把一路捡到的星光，交给天灯吧。</p></div>
 <button class="gold" id="release" hidden>一起放飞天灯</button></div>
 </section>
 <section id="finale" hidden>
-<div class="bless"><h2>冬至快乐</h2><p>愿你三冬暖，愿你春不寒。</p></div>
+<div class="bless"><h2>冬至快乐</h2><p>愿你一抬头，就有为你而开的烟花。</p></div>
 <button id="mail" aria-label="拆开最后一封信"><span class="envelope"><b><svg><use href="#snow"/></svg></b></span>轻触拆开你的信</button>
 </section>
 <section id="letter" hidden>
 <article>
 <svg class="flake"><use href="#snow"/></svg>
-<h2>见字如晤</h2>
+<h2>写给你</h2>
 <p>冬至快乐呀。<br>这一城灯火，谁路过都能看见。<br>可我点灯的时候，想的是你。</p>
 <p id="recall">忙了一天，记得吃点热乎的。<br>手冷就揣进口袋，困了就早点睡。<br>今天没做完的事，明天再说也好。</p>
-<p>其实，哪有那么多顺路。<br>只是换成你，我就想多走一段。<br>下次看晚霞，要不要一起？</p>
-<div class="end">今晚好梦呀。</div>
+<p>小狐狸说的话，你可以只信一半。<br>但它说我偏心你这件事，是真的。</p>
+<div class="end">下次看晚霞，要不要一起？</div>
+<div class="signature">—— Sy</div>
 <div class="pals"><img src="star.webp" alt="抱着星星的小狐狸"><img src="whale.webp" alt="小星鲸"></div>
 </article>
 <div class="actions"><button id="again">再看烟花</button><button id="restart">重新开启</button></div>
@@ -76,7 +84,7 @@
 <div id="flash"></div>
 </main>
 <audio id="song" preload="auto" loop playsinline webkit-playsinline src="song.mp3?v=2"></audio>
-<script src="tales.js?v=3"></script>
-<script src="gift.js?v=3"></script>
-<script src="journey.js"></script>
+<script src="tales.js?v=4"></script>
+<script src="gift.js?v=4"></script>
+<script src="journey.js?v=4"></script>
 </body></html>

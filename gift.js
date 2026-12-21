@@ -2,15 +2,14 @@
 const $=id=>document.getElementById(id);
 const world=$('world'), song=$('song'), music=$('music'),sky=$('sky'),ctx=sky.getContext('2d');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let sound=true,asked=false,ac,phase='home',talk=0,talkTimer,lit=new Set(),timers=[],busy=false;
+let sound=true,asked=false,ac,phase='home',opened=false,lit=new Set(),timers=[],busy=false;
 const panels={trip:'trip',home:'cover',wishes:'wishes',finale:'finale',letter:'letter'};
 const lights=Array.from($('lights').children);
 const notes=[
- ['fox','小狐狸捧着汤圆','小狐狸给你留了一碗热汤圆。\n趁热吃，最后一颗也归你。'],
- ['whale','小星鲸','小星鲸问，偏心怎么写？\n我说，好东西总想给你留一份。'],
- ['star','小狐狸抱着星星','今天辛苦啦。把烦心事交给小狐狸，\n它值夜班，你只管做个好梦。']
+ ['fox','小狐狸捧着汤圆','我把最甜的汤圆留给你。\n要是手冷，碗给你捂，手也可以借你。'],
+ ['whale','小星鲸','小星鲸问我，偏心怎么写？\n我说，有两份就分你一份。\n只有一份？那就都给你。'],
+ ['star','小狐狸抱着星星','愿你今晚梦里也有好吃的。\n如果还有空位，能不能也带上我？']
 ];
-const words=['手冷吗？碗借你捂一会儿。','汤圆没偷吃，真的。','好吧，就吃了一颗。','猜猜我在喝什么茶？','没话找茶。想跟你聊天嘛。'];
 function later(f,t){timers.push(setTimeout(f,t))}
 function play(){
  if(!sound)return;
@@ -63,21 +62,32 @@ function flash(){
 }
 function reset(){
  resetJourney();
- timers.forEach(clearTimeout);timers=[];clearTimeout(talkTimer);busy=false;
- $('flash').classList.remove('on');$('friend').classList.remove('talk');$('cover').classList.remove('chat');$('bubble').textContent='嘘，有礼物给你';
- talk=0;lit.clear();particles=[];lanterns=[];warp=0;
+ timers.forEach(clearTimeout);timers=[];busy=false;
+ $('flash').classList.remove('on');setGreeting('whisper');
+ lit.clear();particles=[];lanterns=[];warp=0;
  lights.forEach(b=>{b.className='';b.setAttribute('aria-pressed','false')});
  $('lights').className='';$('release').hidden=true;$('guide').textContent='轻触天灯，收下藏在里面的悄悄话';
  setNote(['whale','小星鲸','把一路捡到的星光，交给天灯吧。']);show('home')
 }
 $('home').onclick=$('restart').onclick=reset;
-$('friend').onclick=()=>{
+function setGreeting(id){
+ opened=id!=='whisper';
+ for(const name of ['whisper','first','teaPun'])$(name).hidden=name!==id;
+ $('startText').textContent=opened?'点亮星河':'拆开 Sy 的信';
+ $('friend').setAttribute('aria-label',opened?'再听 Sy 说一句':'听小狐狸转交 Sy 的第一句话');
+ $('cover').classList.toggle('opened',opened);
+ $('friend').querySelector('img').src=opened?'star.webp':'fox.webp'
+}
+function readGreeting(){
  if(busy)return;
- $('bubble').textContent=words[talk++%words.length];$('friend').classList.add('talk');$('cover').classList.add('chat');chime(talk);
- let b=$('friend').querySelector('img').getBoundingClientRect();burst(b.x+b.width/2,b.y,45,22);
- clearTimeout(talkTimer);talkTimer=setTimeout(()=>{$('friend').classList.remove('talk');$('cover').classList.remove('chat');$('bubble').textContent='嘘，有礼物给你'},3600)
-};
+ setGreeting(!opened||!$('teaPun').hidden?'first':'teaPun');
+ chime(2);const r=$('friend').getBoundingClientRect();
+ burst(r.left+r.width/2,r.top+r.height/2,66,35);
+ plan(8300)
+}
+$('friend').onclick=readGreeting;
 $('start').onclick=()=>{
+ if(!opened)return readGreeting();
  if(busy)return;busy=true;chime();warp=1;flash();
  later(()=>{startTrip();busy=false},reduce?0:480);
 };
