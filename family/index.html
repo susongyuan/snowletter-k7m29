@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#041437">
+<title>冬至团圆 · 给家人的一封信</title>
+<link rel="icon" href="fox.webp">
+<meta name="description" content="一家人围桌吃汤圆，猜灯谜，赏烟花。祝咱们全家冬至快乐！">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="冬至团圆 · 给家人的一封信">
+<meta property="og:description" content="愿全家岁岁平安，年年团圆。">
+<meta property="og:image" content="https://susongyuan.github.io/snowletter-k7m29/family/wide.webp">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="family.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="arm" d="M0 0V-15M-4 -12L0 -8L4 -12M-5 -6L0 -3L5 -6"/>
+<symbol id="snow" viewBox="-18 -18 36 36"><g stroke="currentColor" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<use href="#arm"/><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
+</g></symbol>
+<symbol id="comet" viewBox="0 0 32 32"><g stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M20 3l2.8 5.6 6.2.9-4.5 4.4 1 6.1-5.5-2.9-5.5 2.9 1-6.1L11 9.5l6.2-.9Z M10 14l-6 6m7 0-7 7m13-4-5 5"/></g></symbol>
+<radialGradient id="mochi" cx=".36" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".6" stop-color="#fffcf3"/><stop offset="1" stop-color="#f5c5a5"/></radialGradient>
+<linearGradient id="plate" x2="0" y2="100%"><stop stop-color="#f4ffff"/><stop offset="1" stop-color="#83bbdc"/></linearGradient>
+<symbol id="riceFace" viewBox="0 0 80 70">
+ <circle cx="40" cy="38" r="28" fill="url(#mochi)" stroke="#d69970" stroke-width="1.5"/>
+ <path d="M21 27Q24 20 31 19" stroke="white" stroke-linecap="round" stroke-width="4" fill="none"/>
+ <g fill="#ffaba1"><ellipse cx="22" cy="44" rx="5.4" ry="3.7"/><ellipse cx="58" cy="44" rx="5.4" ry="3.7"/></g>
+ <path d="M24 38q4-8 9 0m14 0q4-8 9 0" fill="none" stroke="#512e24" stroke-linecap="round" stroke-width="3"/>
+ <path d="M34 43q6 2 12 0c-1 11-11 11-12 0" fill="#c34c4a" stroke="#632f25" stroke-width="1.8" stroke-linejoin="round"/>
+ <g transform="translate(52 14) rotate(20)" fill="#ffbf42" stroke="#eb9132" stroke-width=".7">
+  <circle cy="-4" r="3.6"/><circle cx="4" r="3.6"/><circle cy="4" r="3.6"/><circle cx="-4" r="3.6"/><circle r="2.5" fill="#fff4ac"/>
+ </g>
+</symbol>
+</defs></svg>
+<main id="world" data-act="home">
+<div id="view"><picture><source media="(max-aspect-ratio: 9/10)" srcset="tall.webp"><img id="mountains" src="wide.webp" alt=""></picture><img id="town" src="night.webp" alt=""></div>
+<div id="art" hidden><img id="vista" alt=""></div><div id="shade"></div><canvas id="sky" aria-hidden="true"></canvas>
+<header>
+<div class="brand"><svg><use href="#snow"/></svg>团圆家书</div>
+<nav>
+<button class="round" id="music" aria-label="开启音乐" aria-pressed="false">
+<svg viewBox="0 0 24 24"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6" cy="17.6" rx="3" ry="2.3" transform="rotate(-18 6 18)"/><ellipse cx="17" cy="15.6" rx="3" ry="2.3" transform="rotate(-18 17 16)"/><path class="slash" d="M3 3l18 18"/></svg></button>
+<button class="round" id="full" aria-label="全屏欣赏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
+<button class="round" id="home" aria-label="回到开头" hidden><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 .5 6"/></svg></button>
+</nav>
+</header>
+<section id="cover">
+ <div class="hero">
+  <h1>冬至团圆<span class="seal">安康</span></h1>
+  <p>愿咱们一家人<br>岁岁平安，年年团圆。</p>
+  <div class="invite">
+   <button class="gold" id="start"><svg><use href="#snow"/></svg>一起猜灯谜</button>
+   <button class="skip" id="read">直接看家书</button>
+  </div>
+ </div>
+</section>
+<section id="trip" hidden>
+ <div id="lamps" hidden>
+ <button aria-label="选红灯"></button><button aria-label="选金灯"></button><button aria-label="选青灯"></button>
+</div>
+<div id="pages" aria-live="polite"></div>
+</section>
+<section id="finale" hidden>
+ <div class="bless"><h2>冬至快乐</h2><p>祝咱们全家身体健康，万事如意！</p></div>
+ <button id="mail" aria-label="读家书"><span class="envelope"><b><svg><use href="#snow"/></svg></b></span>拆开团圆家书</button>
+</section>
+<section id="letter" hidden>
+<article>
+<svg class="flake"><use href="#snow"/></svg>
+<h2>亲爱的家人们</h2>
+<p>冬至到了，最喜欢听家里那声「开饭啦！」<br>一桌热菜，几碗汤圆，一家人围坐在一起，说说笑笑，就是最好的团圆。</p>
+<p>愿长辈们身体硬朗，吃得香，睡得好。<br>愿大人们工作顺心，日子越过越舒坦。<br>愿孩子们健康长大，天天有新发现。</p>
+<p>无论离家多远，家里总有一碗热汤，<br>桌边总有一个位子，等着咱们回家。</p>
+<div class="end">祝咱们一家，冬至快乐！</div>
+<div class="signoff">
+ <span>点汤圆，接福气</span>
+<button id="tangyuan" aria-label="吃一颗小汤圆" aria-haspopup="dialog" aria-controls="goodWish">
+  <svg viewBox="0 0 80 86" aria-hidden="true">
+   <ellipse cx="40" cy="65" rx="37" ry="11.5" fill="url(#plate)" stroke="#4983ab" stroke-width="1.5"/>
+   <ellipse cx="40" cy="63" rx="31" ry="8" fill="#ffdf9d" stroke="#5290ae" stroke-width="1.4"/>
+   <g class="roundRice"><use href="#riceFace" width="80" height="70"/></g>
+   <path d="M4 66Q40 82 76 66Q69 81 40 81T4 66Z" fill="url(#plate)" stroke="#4882a5" stroke-width="1.4"/>
+   <path d="M12 71Q40 83 68 71" fill="none" stroke="#437a9b" stroke-width="1.5"/>
+  </svg>
+ </button>
+</div>
+<img class="letterFox" src="fox.webp" alt="小狐狸端来一碗汤圆">
+</article>
+<div class="actions"><button id="again">看烟花</button><button id="restart">回到首页</button></div>
+</section>
+<div id="goodWish" role="dialog" aria-modal="true" aria-labelledby="wishTitle" aria-describedby="wishLine" hidden>
+ <div class="sweetNote">
+  <svg viewBox="0 0 112 80" aria-hidden="true">
+   <use href="#riceFace" x="16" y="2" width="80" height="70"/>
+   <path fill="#ecb247" d="M31 7l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM98 46l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+  </svg>
+  <small id="flavor"></small>
+  <h2 id="wishTitle"></h2>
+  <p id="wishLine"></p>
+
+  <button id="takeWish">收下祝福</button>
+ </div>
+</div>
+<canvas id="magic" aria-hidden="true"></canvas>
+<div id="flash"></div>
+</main>
+<audio id="song" preload="auto" loop playsinline webkit-playsinline src="song.mp3"></audio>
+<script src="gift.js"></script>
+<script src="family.js"></script>
+<script src="magic.js"></script>
+</body></html>
