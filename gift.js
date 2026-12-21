@@ -7,10 +7,10 @@ const panels={trip:'trip',home:'cover',wishes:'wishes',finale:'finale',letter:'l
 const lights=Array.from($('lights').children);
 const notes=[
  ['fox','小狐狸捧着汤圆','小狐狸给你留了一碗热汤圆。\n趁热吃，最后一颗也归你。'],
- ['whale','小星鲸','小星鲸说，今天的星星有点甜。\n它偷偷挑了最甜的那颗给你。'],
+ ['whale','小星鲸','小星鲸问，偏心怎么写？\n我说，好东西总想给你留一份。'],
  ['star','小狐狸抱着星星','今天辛苦啦。把烦心事交给小狐狸，\n它值夜班，你只管做个好梦。']
 ];
-const words=['手冷吗？碗借你捂一会儿。','汤圆没偷吃，真的。','好吧，就吃了一颗。','有人挑了很久的星星哦。','别告诉他，是我说的。'];
+const words=['手冷吗？碗借你捂一会儿。','汤圆没偷吃，真的。','好吧，就吃了一颗。','猜猜我在喝什么茶？','没话找茶。想跟你聊天嘛。'];
 function later(f,t){timers.push(setTimeout(f,t))}
 function play(){
  if(!sound)return;
