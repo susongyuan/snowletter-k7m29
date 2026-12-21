@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const world=$('world'), song=$('song'), music=$('music'),sky=$('sky'),ctx=sky.getContext('2d');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let sound=true,asked=false,ac,phase='home',talk=0,talkTimer,lit=new Set(),timers=[],busy=false;
-const panels={home:'cover',wishes:'wishes',finale:'finale',letter:'letter'};
+const panels={trip:'trip',home:'cover',wishes:'wishes',finale:'finale',letter:'letter'};
 const lights=Array.from($('lights').children);
 const notes=[
  ['fox','小狐狸捧着汤圆','小狐狸给你留了一碗热汤圆。\n趁热吃，最后一颗也归你。'],
@@ -51,6 +51,8 @@ document.onfullscreenchange=()=>{
 };
 function show(which){
  phase=world.dataset.act=which;
+ $('art').hidden=which!=='trip';
+ $('auto').hidden=which==='home'||which==='letter';
  for(const [key,id] of Object.entries(panels))$(id).hidden=key!==which;
  $('home').hidden=which==='home';
  if(which==='letter')$('letter').scrollTop=0;
@@ -60,12 +62,13 @@ function flash(){
  $('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on')
 }
 function reset(){
+ resetJourney();
  timers.forEach(clearTimeout);timers=[];clearTimeout(talkTimer);busy=false;
  $('flash').classList.remove('on');$('friend').classList.remove('talk');$('cover').classList.remove('chat');$('bubble').textContent='嘘，有礼物给你';
  talk=0;lit.clear();particles=[];lanterns=[];warp=0;
  lights.forEach(b=>{b.className='';b.setAttribute('aria-pressed','false')});
  $('lights').className='';$('release').hidden=true;$('guide').textContent='轻触天灯，收下藏在里面的悄悄话';
- setNote(['whale','小星鲸','小星鲸把它们藏在了这里。']);show('home')
+ setNote(['whale','小星鲸','把一路捡到的星光，交给天灯吧。']);show('home')
 }
 $('home').onclick=$('restart').onclick=reset;
 $('friend').onclick=()=>{
@@ -76,7 +79,7 @@ $('friend').onclick=()=>{
 };
 $('start').onclick=()=>{
  if(busy)return;busy=true;chime();warp=1;flash();
- later(()=>{show('wishes');busy=false},reduce?0:480);
+ later(()=>{startTrip();busy=false},reduce?0:480);
 };
 function setNote([src,alt,line]){
  const el=$('message');el.querySelector('img').src=src+'.webp';el.querySelector('img').alt=alt;
@@ -90,7 +93,7 @@ lights.forEach((b,i)=>b.onclick=()=>{
  $('release').hidden=lit.size!==3;
 });
 function finale(){
- show('finale');busy=false;nextFire=.08;celebrate=0;chime(2)
+ show('finale');busy=false;nextFire=.95;celebrate=0;chime(2);burst(W*.5,H*.4,Math.min(W,H)*.34,160,fireColor());
 }
 $('release').onclick=()=>{
  if(busy)return;busy=true;chime(3);$('lights').className='away';
@@ -122,8 +125,8 @@ function dot(x,y,r,color,alpha){
 function spark(x,y,vx,vy,color,dur,size,gravity){
  particles.push({x,y,vx,vy,color,age:0,dur,size,gravity})
 }
-function burst(x,y,r,n){
- let c=colors[Math.floor(rand()*5)];
+function burst(x,y,r,n,tint){
+ let c=tint||colors[Math.floor(rand()*5)];
  const large=n>=88&&!reduce,shape=large&&rand()<.26;
  if(large){r*=1.38;n+=32}
  n=reduce?12:n;
@@ -158,6 +161,7 @@ function frame(now){
  const dt=Math.min((now-stamp)/1000,.08),t=now/1000;stamp=now;
  ctx.clearRect(0,0,W,H);
  if(phase==='letter')return;
+ if(phase==='trip')drawSpecial(t,dt);
  ctx.globalCompositeOperation='lighter';
  for(const z of stars){
   let a=.47+.43*Math.sin(t*1.5+z.s);
@@ -174,7 +178,7 @@ function frame(now){
   }
  }
  ctx.globalCompositeOperation='source-over';
- if(phase!=='home'&&!reduce&&lanterns.length<40&&rand()<dt*3)lanterns.push(makeLantern(false));
+ if(phase!=='home'&&phase!=='trip'&&!reduce&&lanterns.length<40&&rand()<dt*3)lanterns.push(makeLantern(false));
  lanterns=lanterns.filter(l=>l.y>-40);
  for(const l of lanterns){
   l.y-=dt*(18+3*l.r)*(busy?2.5:1);l.x+=Math.sin(t+l.s)*dt*14;
