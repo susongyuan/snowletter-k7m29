@@ -11,8 +11,8 @@
 <meta property="og:title" content="Sy 的冬至来信 · 赠你一场星河">
 <meta property="og:description" content="一年里最长的夜，想送你一整片星河。">
 <meta property="og:image" content="https://susongyuan.github.io/snowletter-k7m29/wide.webp">
-<link rel="stylesheet" href="style.css?v=6">
-<link rel="stylesheet" href="journey.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="journey.css?v=7">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -49,7 +49,15 @@
 <div id="secret" role="dialog" aria-label="小狐狸的悄悄话" hidden>
  <button id="dismiss" aria-label="合上悄悄话">×</button>
  <div class="says"><button id="pun" aria-label="再听一句"><img src="star.webp" alt=""></button><span id="secretTitle">小狐狸小声说</span></div>
- <div aria-live="polite"><p id="whisper">嘘，有个人平时嘴挺硬的。<br>今天倒是拜托我，给你送了好多好多话。<br>他还特意叮嘱我，别表现得太明显。<br>我尽量吧～</p><p id="teaPun" hidden>知道我在喝什么茶吗？<br>没话找茶。<br>就是想多跟你聊一会儿嘛。<br><span class="by">—— Sy</span></p></div>
+ <div id="foxLines" aria-live="polite" aria-atomic="true">
+  <p id="whisper">嘘，有个人平时嘴挺硬的。<br>今天倒是拜托我，给你送了好多好多话。<br>他还特意叮嘱我，别表现得太明显。<br>我尽量吧～</p>
+  <p id="foxNote" hidden><span id="foxWords"></span><span class="by">—— Sy</span></p>
+ </div>
+ <div class="foxTurns">
+  <button id="foxPrev">‹ 上一句</button>
+  <span id="foxPage"></span>
+  <button id="foxNext">再听一句 ›</button>
+ </div>
 </div>
 </header>
 <section id="cover">
@@ -62,7 +70,7 @@
 <div aria-live="polite">
 
 <p id="lead">一年里最长的夜，<br>想送你一整片星河。</p>
-<p id="first" hidden>其实我也没那么喜欢过节。<br>就是觉得，过节的时候，<br>可以名正言顺地对你好一点。<br><span class="by">—— Sy</span></p>
+<p id="first" hidden>这封信，要走五站才能读完。<br>第一站，陪我去长街看灯吧。</p>
 
 </div>
 <button class="gold" id="start"><svg><use href="#comet"/></svg><span id="startText">拆开 Sy 的信</span></button>
@@ -105,8 +113,13 @@
    <path d="M12 71Q40 83 68 71" fill="none" stroke="#437a9b" stroke-width="1.5"/>
   </svg>
  </button>
+ <button class="pals" id="hug" aria-label="抱抱小狐狸"><img src="star.webp" alt="抱着星星的小狐狸"><img src="whale.webp" alt="小星鲸"></button>
 </div>
-<button class="pals" id="hug" aria-label="抱抱小狐狸"><img src="star.webp" alt="抱着星星的小狐狸"><img src="whale.webp" alt="小星鲸"></button>
+<div id="keepsake">
+ <div id="eggStars" aria-hidden="true"></div>
+ <div id="eggCount"></div>
+ <div id="allFound" hidden>藏得最差的，果然还是我对你的偏心。</div>
+</div>
 </article>
 <div class="actions"><button id="again">再看烟花</button><button id="restart">重新开启</button></div>
 </section>
@@ -128,8 +141,8 @@
 <div id="flash"></div>
 </main>
 <audio id="song" preload="auto" loop playsinline webkit-playsinline src="song.mp3?v=2"></audio>
-<script src="tales.js?v=6"></script>
-<script src="gift.js?v=6"></script>
-<script src="journey.js?v=6"></script>
-<script src="magic.js?v=6"></script>
+<script src="tales.js?v=7"></script>
+<script src="gift.js?v=7"></script>
+<script src="journey.js?v=7"></script>
+<script src="magic.js?v=7"></script>
 </body></html>

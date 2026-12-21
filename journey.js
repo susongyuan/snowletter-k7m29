@@ -1,13 +1,45 @@
 'use strict';
 let index=0,beat=0,peek=false,answerShown=false;
-let souvenirs=[],found=new Set(),timer=0,automatic=false,collect=0;
+let souvenirs=[],timer=0,automatic=false,collect=0;
+// One discovery per hiding place. The fox's notes all belong to the same place.
+const eggPlaces=['fox',...tales.filter(t=>t.egg).map(t=>t.art)];
+const eggKey='snowletter-k7m29:sy:discoveries';
+const found=new Set();
+function readEggs(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(eggKey));
+  if(Array.isArray(saved))for(const place of saved)if(eggPlaces.includes(place))found.add(place)
+ }catch{} // Some in-app browsers only allow in-memory progress.
+}
+readEggs();
+function findEgg(place){
+ if(found.has(place)||!eggPlaces.includes(place))return;
+ readEggs();
+ found.add(place);
+ try{localStorage.setItem(eggKey,JSON.stringify([...found]))}catch{}
+}
+function writePostscript(){
+ readEggs();
+ const n=found.size,total=eggPlaces.length,ratio=n+'/'+total;
+ const stars=$('eggStars');
+ stars.replaceChildren();
+ for(let i=0;i<total;i++){
+  const star=document.createElement('i');
+  if(i<n)star.className='lit';
+  stars.append(star)
+ }
+ $('eggCount').textContent=n===0?ratio+'　Sy 藏的小彩蛋，还在等你发现呢。':
+  n===total?ratio+'　Sy 藏的小彩蛋，全被你找到啦！':
+  '你已经找到 '+ratio+' 个 Sy 藏的小彩蛋啦！';
+ $('allFound').hidden=n!==total;
+}
 const autoBtn=$('auto'),page=$('pages'),spot=$('glint');
 const photos=tales.map(t=>t.art+'.webp');
 const warmed=[];
 function warm(i){if(!photos[i]||warmed[i])return;const im=new Image();im.src=photos[i];warmed[i]=im}
 warm(0);
 function resetJourney(){
- stopFilm();priorPage=[];index=beat=collect=0;souvenirs=[];found.clear();peek=answerShown=false;
+ stopFilm();priorPage=[];index=beat=collect=0;souvenirs=[];foxPage=-1;peek=answerShown=false;
  $('stops').replaceChildren();page.replaceChildren();$('recall').textContent='';
 }
 function fireColor(){return ['#ff96ac','#ffd17a','#78deff'][souvenirs[4]??1]}
@@ -36,7 +68,7 @@ function panel(tag,title,copy,buttons,extra=''){
 }
 function renderTrip(){
  const t=tales[index];spot.hidden=peek||!t.egg;
- spot.classList.toggle('seen',found.has(index));
+ spot.classList.toggle('seen',found.has(t.art));
 
  if(peek){panel('Sy 悄悄对你说',t.egg[2],t.egg[3],['收好这句话']);return}
  if(beat===0)panel('冬至夜游  ·  '+t.place,t.title,t.arrival,['解开灯谜']);
@@ -78,8 +110,8 @@ page.onclick=e=>{
 };
 let priorPage=[];
 spot.onclick=()=>{
- if(phase!=='trip'||!tales[index].egg)return;
- clearTimeout(timer);priorPage=Array.from(page.childNodes);peek=true;found.add(index);
+ if(phase!=='trip'||peek||!tales[index].egg)return;
+ clearTimeout(timer);priorPage=Array.from(page.childNodes);peek=true;findEgg(tales[index].art);
  const r=spot.getBoundingClientRect();magicAt(['paws','dumpling','crystal'][index],r.left+r.width/2,r.top+r.height/2,true);renderTrip();plan(9900)
 };
 function plan(delay){

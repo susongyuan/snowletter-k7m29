@@ -57,7 +57,7 @@ function show(which){
  $('auto').hidden=which==='home'||which==='letter';
  for(const [key,id] of Object.entries(panels))$(id).hidden=key!==which;
  $('home').hidden=which==='home';
- if(which==='letter')$('letter').scrollTop=0;
+ if(which==='letter'){writePostscript();$('letter').scrollTop=0}
 }
 function flash(){
  if(reduce)return;
@@ -93,27 +93,48 @@ function hideFox(){
  $('friend').setAttribute('aria-expanded','false');
  if(phase==='home')plan(7600)
 }
-function foxLine(again){
- $('whisper').hidden=again;
- $('teaPun').hidden=!again;
- $('secretTitle').textContent=again?'Sy 还说了句……':'小狐狸小声说';
+const foxNotes=[
+ '其实我也没那么喜欢过节。\n就是觉得，过节的时候，\n可以名正言顺地对你好一点。',
+ '每次说「到家了告诉我一声」，\n一半是想知道你平安到了。\n另一半，是想再收到一条你的消息。',
+ '知道我在喝什么茶吗？\n没话找茶。\n就是想多跟你聊一会儿嘛。',
+ '本来想把雪拍给你看。\n举起手机才发现，\n我更想拍你抬头看雪的样子。',
+ '手机一响，我就猜是你。\n猜对了会笑一下。\n猜错了嘛……我就去找你。',
+ '别人说睡不着，我劝人家数羊。\n换成你，我就有点双标了。\n要不，我陪你聊到困？',
+ '小狐狸问我，明天又不过节，\n还拿什么借口对你好？\n我想好了，就说我乐意。'
+];
+let foxPage=-1;
+function foxLine(next){
+ const total=foxNotes.length+1;
+ foxPage=(next+total)%total;
+ $('whisper').hidden=foxPage!==0;
+ $('foxNote').hidden=foxPage===0;
+ $('foxWords').textContent=foxNotes[foxPage-1]||'';
+ $('secretTitle').textContent=foxPage?'Sy 让我悄悄告诉你':'小狐狸小声说';
+ $('foxPage').textContent=(foxPage+1)+' / '+total;
+ $('foxPrev').disabled=!foxPage;
+ $('foxNext').textContent=foxPage===total-1?'从头再听 ↻':'再听一句 ›';
+ const line=foxPage?$('foxNote'):$('whisper');
+ line.style.animation='none';void line.offsetWidth;line.style.animation='';
 }
 $('friend').onclick=()=>{
- if(busy)return;
+ if(busy||phase!=='home')return;
  if(!$('secret').hidden)return hideFox();
  clearTimeout(timer);
- foxLine(false);
+ foxLine(foxPage+1);
+ findEgg('fox');
  $('secret').hidden=false;
  world.classList.add('fox-open');
  $('friend').setAttribute('aria-expanded','true');
  const r=$('friend').getBoundingClientRect();
  magicAt('paws',r.x+r.width/2,r.bottom)
 };
-$('pun').onclick=()=>{
- foxLine(!$('whisper').hidden);
+function turnNote(delta){
+ foxLine(foxPage+delta);
  const r=$('pun').getBoundingClientRect();
- magicAt('candy',r.left+r.width/2,r.bottom)
-};
+ magicAt(foxPage%2?'candy':'paws',r.left+r.width/2,r.bottom)
+}
+$('pun').onclick=$('foxNext').onclick=()=>turnNote(1);
+$('foxPrev').onclick=()=>turnNote(-1);
 $('dismiss').onclick=hideFox;
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('secret').hidden){hideFox();$('friend').focus()}
