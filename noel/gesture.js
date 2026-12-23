@@ -1,22 +1,129 @@
 'use strict';
-let down=null,holdTimer=0,holdPower=0,pointers=new Map(),pinchStart=0;
-function pointer(e){return{x:e.clientX,y:e.clientY}}
-show.addEventListener('pointerdown',e=>{
- if(e.target.closest('button,.paper'))return;pointers.set(e.pointerId,pointer(e));
- if(pointers.size===1){down=pointer(e);down.time=performance.now();holdPower=0;holdTimer=setInterval(()=>{if(down){holdPower=clamp((performance.now()-down.time)/1250);charge=holdPower}},40)}
-});
-show.addEventListener('pointermove',e=>{
- if(e.target.closest('button,.paper'))return;
- pointers.set(e.pointerId,pointer(e));if(pointers.size>=2){let q=[...pointers.values()],dx=q[0].x-q[1].x,dy=q[0].y-q[1].y,d=Math.hypot(dx,dy);if(!pinchStart)pinchStart=d;pinch=clamp((d-pinchStart)/W*.75,-1,1);charge=clamp(pinch*.85);return}
- if(!down)return;let p=pointer(e),dx=p.x-down.x,dy=p.y-down.y;if(Math.abs(dx)>4){localAngle+=dx/W*.9;down.x=p.x}charge=Math.max(charge,clamp(-dy/H*.8))
-});
-function clearPointer(e){pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=0;if(holdTimer){clearInterval(holdTimer);holdTimer=0}if(down){if(holdPower>.72){charge=1;setTimeout(()=>charge=0,900)}else charge=0}if(!pointers.size){down=null;pinch*=.45}}
-show.addEventListener('pointerup',clearPointer);show.addEventListener('pointercancel',clearPointer);
-let hand=null,stream=null,handBusy=false;
-async function enableAir(){
- if(handBusy)return;handBusy=true;$('notice').textContent='正在打开前置摄像头与手势模型……';
- try{const vision=await import('./hands/vision.mjs');const resolver=await vision.FilesetResolver.forVisionTasks('./hands/');hand=await vision.HandLandmarker.createFromOptions(resolver,{baseOptions:{modelAssetPath:'./hands/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:1});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360}},audio:false});$('camera').srcObject=stream;await $('camera').play();gestureMode='air';$('stopAir').hidden=false;$('enable').textContent='隔空手势已开启';$('notice').textContent='张开手掌散开星光，握拳聚拢，左右移动旋转。视频只在本机处理。';veil.hidden=true;manual.hidden=true;detectHand()}catch(e){$('notice').textContent='摄像头或模型没有打开。手机触屏手势仍可用。';console.warn(e)}handBusy=false
+const pointers=new Map();
+let down=null,pinchStart=0,pinching=false;
+const distance=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
+function press(e){
+ if(!veil.hidden||e.target.closest('button,.paper')||e.button>0)return;
+ const x=e.clientX,y=e.clientY;
+ try{show.setPointerCapture(e.pointerId)}catch(_){}
+ pointers.set(e.pointerId,{x,y});unlock();
+ spinSpeed=0;
+ if(pointers.size===1){
+  down={x,y,start:x,at:performance.now(),moved:false};
+  holdStart=down.at;
+ }else{
+  holdStart=-1;charge=0;down=null;pinching=true;
+  pinchStart=distance()
+ }
 }
-async function detectHand(){if(!hand||!stream)return;try{let r=hand.detectForVideo($('camera'),performance.now());if(r.landmarks&&r.landmarks[0]){let p=r.landmarks[0],w=p[0],x=1-w.x;$('handCursor').hidden=false;$('handCursor').style.left=x*W+'px';$('handCursor').style.top=w.y*H*.65+'px';let open=0;for(let i of [8,12,16,20])if(p[i].y<p[i-2].y-.015)open++;charge=open>=3?1:0;pinch=open<=1?1:0;localAngle+=(x-.5)*.012}else $('handCursor').hidden=true}catch(e){}requestAnimationFrame(detectHand)}
-function stopAir(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}hand=null;gestureMode='touch';$('stopAir').hidden=true;$('handCursor').hidden=true}
+function move(e){
+ if(!pointers.has(e.pointerId))return;
+ const x=e.clientX,y=e.clientY;
+ pointers.set(e.pointerId,{x,y});
+ if(pointers.size>=2){
+  pinch=clamp((distance()-pinchStart)/(.37*S));return
+ }
+ if(!down||pinching)return;
+ const dx=x-down.x;
+ if(Math.hypot(x-down.start,y-down.y)>7){
+  down.moved=true;charge=0;holdStart=-1
+ }
+ if(down.moved){
+  const dt=clamp(performance.now()-down.at,8,110);
+  localAngle+=4.5*dx/S;spinSpeed=clamp(1250*dx/S/dt,-2,2);
+  down.at=performance.now();down.x=x
+ }
+}
+function lift(e){
+ if(!pointers.has(e.pointerId))return;
+ pointers.delete(e.pointerId);
+ if(e.type==='pointerup'&&down&&!down.moved&&!pinching){
+  const x=e.clientX,y=e.clientY,h=(y-T)/S;
+  if(charge>.48){
+   release=clock;pulse={x,y,h,r:S*.87,at:clock};chime(2)
+  }else{
+   const bell=bellHits.find(b=>Math.hypot(x-b.x,y-b.y)<Math.max(19,.052*S));
+   pulse={x:bell?.x??x,y:bell?.y??y,h,r:bell?S*.24:S*.14,at:clock,bell:bell?.i};
+   chime(bell?3+bell.i%5:0)
+  }
+ }
+ if(!pointers.size)pinching=false;
+ if(pointers.size<2)pinch=0;
+ down=null;charge=0;holdStart=-1
+}
+show.addEventListener('pointerdown',press);
+show.addEventListener('pointermove',move);
+for(const key of ['pointerup','pointercancel','lostpointercapture'])show.addEventListener(key,lift);
+show.addEventListener('contextmenu',e=>{if(veil.hidden)e.preventDefault()});
+
+// Scale-independent hand extension adapted from Timo8848/gesture-Christmas_tree-3d_with_photo,
+// js/gestures.js, revision d5e6ebf, Copyright (c) 2025 Pan Wang. See Timo8848-MIT.txt.
+let hand=null,stream=null,airEpoch=0,airFrame=0,prevHand=0,loading=false;
+const camera=$('camera'),cursor=$('handCursor'),notice=$('notice');
+const instructions=notice.textContent;
+function poseFromLandmarks(lm){
+ const wrist=lm[0],middleMCP=lm[9];
+ const handSize=Math.hypot(middleMCP.x-wrist.x,middleMCP.y-wrist.y);
+ if(handSize<.044)return null;
+ const tips=[lm[8],lm[12],lm[16],lm[20]];
+ const avgTipDist=tips.reduce((sum,t)=>sum+Math.hypot(t.x-wrist.x,t.y-wrist.y),0)/tips.length;
+ const extensionRatio=avgTipDist/handSize;
+ return {x:1-middleMCP.x,y:middleMCP.y,open:extensionRatio>1.7?1:extensionRatio<1.5?0:airSpread}
+}
+function detectHand(ts){
+ if(!hand||!stream)return;
+ if(ts-prevHand>65&&camera.readyState>=2){
+  prevHand=ts;
+  try{
+   const points=hand.detectForVideo(camera,ts).landmarks?.[0];
+   const pose=points&&poseFromLandmarks(points);
+   cursor.hidden=!pose;
+   if(pose){
+    cursor.style.left=pose.x*W+'px';cursor.style.top=pose.y*H+'px';
+    airSpread=pose.open;pan=clamp((pose.x-.5)*3,-1,1);
+   }else airSpread=pan=0;
+  }catch(_){stopAir();return}
+ }
+ airFrame=requestAnimationFrame(detectHand)
+}
+function stopAir(){
+ airEpoch++;cancelAnimationFrame(airFrame);
+ if(stream)stream.getTracks().forEach(track=>track.stop());
+ stream=null;camera.srcObject=null;
+ if(hand)try{hand.close()}catch(_){}
+ hand=null;airSpread=pan=0;cursor.hidden=$('stopAir').hidden=true;
+ $('enable').disabled=loading=false;$('enable').textContent='开启隔空手势';notice.textContent=instructions
+}
+async function enableAir(){
+ if(loading)return;
+ if(stream){stopAir();return}
+ const id=++airEpoch;
+ $('enable').disabled=loading=true;notice.textContent='请允许使用前置摄像头，画面只在这台设备上处理。';
+ try{
+  const video=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360}},audio:false});
+  if(id!==airEpoch){video.getTracks().forEach(track=>track.stop());return}
+  stream=video;camera.srcObject=stream;await camera.play();
+  if(id!==airEpoch)return;
+  notice.textContent='正在准备手势识别，首次加载约 17 MB。';
+  const vision=await import('./hands/vision.mjs');
+  const resolver=await vision.FilesetResolver.forVisionTasks('./hands');
+  if(id!==airEpoch)return;
+  const tracker=await vision.HandLandmarker.createFromOptions(resolver,{
+   baseOptions:{modelAssetPath:'./hands/hand_landmarker.task',delegate:'CPU'},runningMode:'VIDEO',numHands:1
+  });
+  if(id!==airEpoch){tracker.close();return}
+  hand=tracker;prevHand=0;$('stopAir').hidden=false;
+  $('enable').disabled=loading=false;$('enable').textContent='关闭隔空手势';
+  notice.textContent='张开手掌散开星光，握拳聚拢，左右移手旋转。';
+  dismiss();airFrame=requestAnimationFrame(detectHand);
+ }catch(_){
+  if(id!==airEpoch)return;
+  stopAir();notice.textContent='暂时无法开启摄像头或识别模型。你可以直接用手指旋转、聚拢和点亮星河。'
+ }
+}
+if(location.protocol==='file:')$('airBox').hidden=true;
 $('enable').onclick=enableAir;$('stopAir').onclick=stopAir;
+for(const node of [$('touch'),$('close')])node.addEventListener('click',()=>{if(loading)stopAir()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&loading)stopAir()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAir()});
+addEventListener('pagehide',stopAir);

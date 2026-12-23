@@ -4,11 +4,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#020615">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="一棵由星河汇聚而成的圣诞树。转动星光，拆一份好运。">
+<meta name="description" content="指尖轻转，星河成树。还有一份藏在树里的圣诞礼物。">
 <meta property="og:title" content="星光圣诞树 · 来自 Sy">
-<meta property="og:image" content="https://susongyuan.github.io/snowletter-k7m29/noel/cosmic-v.webp">
+<meta property="og:image" content="https://susongyuan.github.io/snowletter-k7m29/noel/starry.jpg?v=5">
 <title>星光圣诞树 · 来自 Sy</title>
-<link rel="icon" href="star.svg"><link rel="stylesheet" href="theatre.css">
+<link rel="icon" href="star.svg"><link rel="stylesheet" href="theatre.css?v=5">
 </head>
 <body>
 <main id="show" class="waiting">
@@ -23,17 +23,17 @@
 <header id="mast"><h1>Merry Christmas</h1><div id="subtitle"><i></i><span id="headline">圣诞快乐</span><i></i></div></header>
 <div id="stageText"><span id="act"></span><div id="cue" aria-live="polite"></div></div>
 <button id="fruit" aria-label="点小橙子抽祝福" hidden></button>
-<footer id="invitation"><button id="begin" class="gold"><svg viewBox="0 0 32 32"><path d="M13 5C14 13 17 16 24 17C17 18 14 21 13 29C12 21 9 18 2 17C9 16 12 13 13 5ZM24 1Q24 8 31 9Q24 10 24 17Q23 10 17 9Q23 8 24 1Z"/></svg>开启八音盒</button><div id="byline">来自 Sy</div></footer>
+<footer id="invitation"><button id="begin" class="gold"><svg viewBox="0 0 32 32"><path d="M13 5C14 13 17 16 24 17C17 18 14 21 13 29C12 21 9 18 2 17C9 16 12 13 13 5ZM24 1Q24 8 31 9Q24 10 24 17Q23 10 17 9Q23 8 24 1Z"/></svg>点亮星河</button><div id="byline">来自 Sy</div></footer>
 <footer id="play"><div id="hint"></div><div id="timeline"><div id="played"></div></div></footer>
-<footer id="ending" hidden><div>愿你有闲尝新，有兴出发，常有好事登门。</div><button id="again">再看一次</button><em>— Sy</em></footer>
+<footer id="ending" hidden><div>点点小橙子，收一份圣诞签</div><button id="again">再看一次</button><em>— Sy</em></footer>
 <div id="veil" hidden>
 <section id="secret" class="paper" hidden>
  <small>小橙子的圣诞签</small><h2 id="fortune"></h2><p id="quote"></p><em>— Sy</em>
  <div class="row"><button id="more">再抽一张</button><button id="keep" class="gold">收下好运</button></div>
 </section>
 <section id="manual" class="paper" hidden>
- <button id="close" aria-label="关闭">×</button><small>CHRISTMAS MUSIC BOX</small><h2>指尖的魔法</h2>
- <dl><dt>左右滑动</dt><dd>旋转圣诞树</dd><dt>双指张开 / 捏合</dt><dd>散开星光 / 聚回原形</dd><dt>长按后松手</dt><dd>蓄一场金色烟花</dd><dt>点小橙子</dt><dd>抽一张圣诞签</dd></dl>
+ <button id="close" aria-label="关闭">×</button><small>STARLIGHT</small><h2>指尖的魔法</h2>
+ <dl><dt>左右滑动</dt><dd>旋转圣诞树</dd><dt>双指张开 / 捏合</dt><dd>散开星光 / 聚回原形</dd><dt>长按后松手</dt><dd>让星河散开再聚拢</dd><dt>轻触金铃</dt><dd>奏响不同的音符</dd></dl>
  <button class="gold" id="touch">用手指玩</button>
  <div id="airBox"><button id="enable">开启隔空手势</button>
  <div id="notice" role="status">可选用前置摄像头。张开手掌散开，握拳聚拢，左右移手旋转。图像只在本机处理，不保存、不上传。首次加载约 17 MB。</div></div>
@@ -42,8 +42,9 @@
 <button id="stopAir" hidden>关闭隔空手势</button>
 <div id="handCursor" hidden></div>
 <video id="camera" playsinline webkit-playsinline muted autoplay aria-hidden="true"></video>
+<img id="santa" hidden src="sleigh.webp" alt="">
 <img id="orange" hidden src="orange.webp" alt="">
 <audio id="music" src="bells.mp3" preload="auto" playsinline webkit-playsinline></audio>
 </main>
-<script src="jewels.js"></script><script src="stage.js"></script><script src="show.js"></script><script src="gesture.js"></script>
+<script src="jewels.js?v=5"></script><script src="stage.js?v=5"></script><script src="show.js?v=5"></script><script src="gesture.js?v=5"></script>
 </body></html>
