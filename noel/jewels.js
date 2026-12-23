@@ -73,7 +73,7 @@ let quality=1,low=false;
 const vertex=`
 precision highp float;
 attribute vec4 pos,paint,rand;
-uniform vec4 frame,layout0,motion,event;
+uniform vec4 frame,layout0,motion,event,lens;
 varying mediump vec4 color;
 varying mediump vec2 profile;
 vec2 rot(vec2 p,float a){return mat2(cos(a),sin(a),-sin(a),cos(a))*p;}
@@ -111,6 +111,8 @@ void main(){
   target=rot(target,arc*(1.02+.57*w));
   target+=vec2(sin(a+1.3*t),cos(a*.72+t))*.057*arc;
  }
+ // Depth-dependent push-in, with closer sparks moving past the lens first.
+ target=rot(target,lens.y)*lens.x*(1.+(u-.46)*lens.z*.46);
  vec2 pixel=layout0.xy+target*frame.w;
  float near=smoothstep(-.15,.19,z);
  vec3 tint=paint.rgb;
@@ -130,6 +132,8 @@ void main(){
   tint=mix(tint,mix(vec3(.28,.53,1.),vec3(1.,.64,.27),1.-smoothstep(.07,.39,w)+.15*b),away);
   gain=mix(gain,radiance*mix(.09,1.,max(split,smoothstep(.0,.31,launch)))*(1.+2.55*smoothstep(.07,.29,w)*smoothstep(.66,1.,away)),away);
   size=mix(size,(.98+2.61*u*u)*layout0.z,away);
+  gain*=1.+(.37*lens.z+.45*lens.w)*away;
+  size*=1.+lens.z*(.2+.78*pow(u,6.));
   hot+=.27*away;
  }
  float scale=1.+hot*4.;
@@ -163,7 +167,7 @@ function setupLight(el){
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
  gl.useProgram(prog);
  const un={};
- for(const name of ['frame','layout0','motion','event'])un[name]=gl.getUniformLocation(prog,name);
+ for(const name of ['frame','layout0','motion','event','lens'])un[name]=gl.getUniformLocation(prog,name);
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,stars,gl.STATIC_DRAW);
  ['pos','paint','rand'].forEach((name,i)=>{
   const loc=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,4,gl.FLOAT,false,48,i*16)
@@ -172,6 +176,7 @@ function setupLight(el){
  return v=>{
   gl.viewport(0,0,el.width,el.height);gl.clear(gl.COLOR_BUFFER_BIT);
   gl.uniform4f(un.frame,W,H,D,S);gl.uniform4f(un.layout0,C,T+S*.51,unit,1/Math.sqrt(quality));
+  gl.uniform4f(un.lens,v.zoom,v.roll,v.push,v.kick);
   gl.uniform4f(un.motion,v.t,v.rot,v.assemble,v.split);
   gl.uniform4f(un.event,v.wave,v.ring,v.charge*.95+v.flash*.85,ramp(0,1.27,v.t));
   gl.drawArrays(gl.POINTS,0,Math.floor(count*quality))
@@ -190,6 +195,7 @@ function backup(){
  });
  gpu=v=>{
   ctx.setTransform(D,0,0,D,0,0);ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
+  ctx.translate(C,T+S*.51);ctx.rotate(v.roll);ctx.scale(v.zoom,v.zoom);ctx.translate(-C,-(T+S*.51));
   const ca=cos(v.rot),sa=sin(v.rot);
   for(let i=0;i<12*18500;i+=12){
    const a=stars[i+10],b=stars[i+11],h=stars[i+1],k=stars[i+7],w=stars[i+9],u=stars[i+8];

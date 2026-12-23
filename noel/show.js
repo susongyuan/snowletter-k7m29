@@ -2,7 +2,11 @@
 const show=$('show'),music=$('music'),fruit=$('fruit'),veil=$('veil'),secret=$('secret'),manual=$('manual');
 let status='waiting',running=false,sound=true,time=0,clock=0,story=-1,localAngle=0,charge=0,pinch=0,audio=null;
 let splitLevel=0,airSpread=0,spinSpeed=0,release=-5,pan=0,holdStart=-1;
-let wasRunning=false,fi=-1;
+let wasRunning=false,fi=-1,meteorAt=-Infinity,openedAt=54.06;
+function triggerMeteor(){
+ if(!veil.hidden||clock-meteorAt<5.25||(status==='playing'&&!running))return;
+ meteorAt=clock;chime(8)
+}
 const STORY=[
  [0,7.35,'Stardust','今夜，借一小片银河。'],
  [8.1,14.6,'First Light','愿你的好消息，像星星一样\n一颗接一颗地亮起来。'],
@@ -26,7 +30,7 @@ function damp(k,dt){return 1-Math.exp(-k*dt)}
 function fit(){
  W=show.clientWidth;H=show.clientHeight;C=W*.5;
  S=Math.min(W*.925,H*(W/H>.98?.578:H<740?.493:.525));
- T=H*(W/H>.98?(H<540?.524:.574):H<740?.535:.549)-S*.493;
+ T=H*(W/H>.98?(H<=540?.524:.56):H<740?.535:.549)-S*.493;
  unit=S/393;
  D=Math.min(2.5,Math.max(1,devicePixelRatio||1),Math.sqrt(2073600/W/H));
  for(const id of ['lights','horizon','closeup']){
@@ -45,20 +49,31 @@ function stagePose(time){
  const travel=cover?0:peak(1.39,1.5)+peak(33.67,1.52)+.59*peak(40.53,1.2);
  const movement=cover?0:ramp(0,3,t)+1.48*ramp(32.2,35.2,t)+ramp(39,41.3,t);
  const wave=cover?2:1.23-1.44*((t%7.6)/5.6);
+ // Compress briefly before the launch, fly through the arms, then settle into a wide view.
+ const auto=cover?0:ramp(32.86,33.19,t)-ramp(40.8,41.1,t);
+ const push=auto*(ramp(33.35,34.31,t)-ramp(34.31,35.66,t)+.79*(ramp(37.4,38.58,t)-ramp(38.58,40.58,t)));
+ const impact=auto*peak(34.09,.69),rise=auto*peak(38.47,.89);
+ const snap=auto*peak(33.55,.48);
+ const kick=Math.max(impact,rise*.8,.65*(ramp(0,.21,age)-ramp(.21,.64,age)));
+ const zoom=1+push*.91-snap*.24+kick*.12;
+ const roll=.21*push-.28*rise-.065*snap;
  const ring=pulse?pulse.h+(clock-pulse.at)*1.55:2;
- return {t,clock,cover,assemble:intro,split,formed,charge,travel,flight:movement,
-  flash:cover?0:peak(8.56,.66)+peak(33.35,.41)+peak(41,.65)+peak(52.48,.55),
+ return {t,clock,cover,push,kick,zoom,roll,assemble:intro,split,formed,charge,travel,flight:movement,
+  flash:cover?0:peak(8.56,.66)+peak(33.35,.41)+peak(41,.65)+peak(51.64,.55),
   rot:localAngle+(cover?.13*clock:t*.161+1.42*ramp(5,9,t)+1.96*ramp(31.5,34,t)),
-  bells:cover?1:Math.max(1-ramp(0,.3,t),ramp(11.2,14.1,t)),orange:cover?0:ramp(52,53.06,t),wave,ring}
+  bells:cover?1:Math.max(1-ramp(0,.3,t),ramp(11.2,14.1,t)),orange:cover?0:ramp(50.96,52.16,t),wave,ring}
 }
 function render(t){
  const v=stagePose(t);
  firmament(horizon,v);gpu(v);renderStage(v);
- const x=C,y=T+S*.586,s=S*.325;
- fruit.hidden=v.orange<.46;
- if(!fruit.hidden){fruit.style.left=x+'px';fruit.style.top=y+'px';fruit.style.width=fruit.style.height=Math.max(47,s)+'px'}
+ fruit.hidden=v.orange<.75||v.t<52.66;
+ if(!fruit.hidden){
+  // Keep the hit area still while the mandarin hops and the letter bobs.
+  fruit.style.left=(C+S*.02)+'px';fruit.style.top=(T+S*.607)+'px';
+  fruit.style.width=Math.max(64,S*.528)+'px';fruit.style.height=Math.max(50,S*.39)+'px'
+ }
  const f=document.querySelector('#scenery');
- f.style.transform='translate3d('+(Math.sin(v.rot*.65)*.9)+'%,'+(.7*cos(.3*v.t))+'%,0) scale('+(1.05+.075*v.travel)+')';
+ f.style.transform='translate3d('+(Math.sin(v.rot*.65)*.9)+'%,'+(.7*cos(.3*v.t))+'%,0) scale('+(1.05+.075*v.travel+.16*v.push+.035*v.kick)+')';
  if(show.className!==status){
   show.className=status;
   $('invitation').hidden=status!=='waiting';$('ending').hidden=status!=='done';$('play').hidden=$('pause').hidden=status!=='playing'
@@ -74,7 +89,7 @@ function updateWords(t){
  const a=status==='done'?1:i<0?0:ramp(0,.65,t-STORY[i][0])*(i===STORY.length-1?1:1-ramp(STORY[i][1]-.48,STORY[i][1],t));
  $('stageText').style.opacity=a;
  $('stageText').style.transform='translateY('+(1-a)*9+'px)';
- const hint=t<8?'':t<14?'轻轻滑动，转一转星河':t<22?'碰一碰树上的金铃':t<31?'':t<33.2?'双指张开，再慢慢合拢':t<41.4?'':t<51?'长按蓄力，松手放一场流星雨':t<53?'':'点点小橙子，收一份圣诞签';
+ const hint=t<8?'':t<14?'轻轻滑动，转一转星河':t<22?'碰一碰树上的金铃':t<31?'':t<33.2?'双指张开，再慢慢合拢':t<41.4?'':t<51?'长按蓄力，松手引爆星河':t<52.6?'':t<openedAt?'轻点礼盒，帮小橙子拆开':t<openedAt+1.3?'':'点点礼盒，抽一张圣诞签';
  if($('hint').textContent!==hint)$('hint').textContent=hint;
  $('played').style.transform='scaleX('+clamp(t/60)+')'
 }
@@ -85,7 +100,7 @@ function unlock(){
 function chime(k){
  if(!sound||!audio)return;
  const a=audio.currentTime;
- const chord=[[784,1175],[660,988,1319],[523,659,784,1047,1568],[1047],[1319],[1568],[1760],[1976]][k];
+ const chord=[[784,1175],[660,988,1319],[523,659,784,1047,1568],[1047],[1319],[1568],[1760],[1976],[987.77,1318.51,1567.98,1975.53,2349.32,3135.96]][k];
  chord.forEach((f,i)=>{
   for(const m of [1,2.012]){
    const osc=audio.createOscillator(),g=audio.createGain(),at=a+i*.109;
@@ -106,7 +121,7 @@ function play(on){
 }
 function start(){
  unlock();localAngle=stagePose(time).rot%TAU;status='playing';time=clock=0;story=-1;fi=-1;charge=pinch=splitLevel=spinSpeed=0;
- pulse=null;release=-5;veil.hidden=manual.hidden=secret.hidden=true;chime(1);play(true);render(0)
+ resetVictory();meteorAt=-Infinity;openedAt=54.06;pulse=null;release=-5;veil.hidden=manual.hidden=secret.hidden=true;chime(1);play(true);render(0)
 }
 $('begin').onclick=$('again').onclick=start;
 $('pause').onclick=()=>play(!running);
@@ -126,7 +141,11 @@ function fortune(){
  fi=(fi+1)%FORTUNES.length;const f=FORTUNES[fi];$('fortune').textContent=f[0];$('quote').textContent=f[1];
  unlock();chime(2);popup(secret)
 }
-fruit.onclick=$('more').onclick=fortune;
+fruit.onclick=()=>{
+ if(time<openedAt){openedAt=time;unlock();chime(2);return}
+ if(status==='done'||time>openedAt+1.06)fortune()
+};
+$('more').onclick=fortune;
 $('keep').onclick=$('close').onclick=$('touch').onclick=dismiss;
 $('help').onclick=()=>popup(manual);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});
@@ -139,7 +158,7 @@ function frame(ts){
   if(active)clock+=dt;
   if(running){
    const old=time;time+=dt;
-   for(const [start,note] of [[8.52,2],[13.3,4],[14.1,5],[23.75,0],[40.94,2],[52.45,1]])if(old<start&&time>=start)chime(note);
+   for(const [start,note] of [[8.52,2],[13.3,4],[14.1,5],[23.75,0],[34.05,0],[40.94,2],[51.79,1],[openedAt,2],[openedAt+.68,5]])if(old<start&&time>=start)chime(note);
    if(time>=60){time=60;status='done';endClock=clock;play(false)}
    if(ts-syncAt>2200){syncAt=ts;if(sound&&!music.paused&&Math.abs(music.currentTime-time)>.48)sync()}
   }
