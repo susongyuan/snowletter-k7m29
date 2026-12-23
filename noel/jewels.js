@@ -28,7 +28,7 @@ for(let tier=0;tier<15;tier++){
     const a=th+.042*sin(6*q+th),rx=r+(rnd()-.23)*.047+r0*m*.048;
     const y=h-Math.abs(side)*.36+.023*(rnd()-.6)-rnd()**4*.05;
     const l=(.24+.92*q**2)*(.26+.74*rnd()),frost=rnd()>.87&&m>.6;
-    const c=frost?[.43*l,.65*l,.48*l]:[.03*l,.42*l,.246*l];
+    const c=frost?[.46*l,.68*l,1*l]:[.08*l,.34*l,.82*l];
     add(rx*cos(a)-side*sin(a),y,rx*sin(a)+side*cos(a),1.3+2.25*rnd(),c,0);
    }
   }
@@ -77,7 +77,7 @@ vec2 spin(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+
 void main(){
  float t=timing.x,rot=timing.y,flow=timing.z,zoom=timing.w;
  float type=paint.w,rnd=info.x,th=info.y,frac=fract(19.876*rnd);
- vec3 p=coord.xyz;if(jewel<.5)p.x*=2.08;float h=.5*(p.y+1.);
+ vec3 p=coord.xyz;p.y=p.y*.69-.035;float h=.5*(p.y+1.);if(jewel<.5)p.x*=1.98+2.05*h;
  float blink=.5+.5*sin(th*4.+t*(1.7+rnd*2.6));
  float flake=pose.x,ball=pose.y,spiral=pose.z,swarm=pose.w;
  float shape=flake+ball+spiral;
@@ -95,8 +95,8 @@ void main(){
  float size=coord.w;
  if(jewel<.5){
   if(type==0.){
-   opacity=(.38+wave*.43)*(.47+.49*blink+.12*frac);
-   tint*=.71+.5*wave;
+   opacity=(.54+wave*.68)*(.52+.49*blink+.14*frac);
+   tint*=.82+.56*wave;
   }else if(type==1.){
    opacity=(.21+.79*smoothstep(-.06,.09,depth))*(.55+.46*blink);
    if(depth<0. && abs(p.x)<h*.7)opacity*=.15;
@@ -143,7 +143,7 @@ void main(){
   p.xz=spin(p.xz,bend*(2.8+h*2.2));
   p.y+=bend*.23*cos(th+t);
   float sparkle=pow(blink,6.);
-  tint=mix(tint,mix(vec3(1.,.51,.11),vec3(1.,.87,.53),frac),amt);
+  tint=mix(tint,mix(vec3(.22,.58,1.),vec3(1.,.78,.28),frac),amt*.72);
   if(flake>.1)tint=mix(tint,vec3(1.,.94,.78),flake*.68);
   float glow=.047+sparkle*.185;
   if(ball>0.&&frac>.35)glow*=.14+.3*step(.984,frac);
@@ -153,14 +153,14 @@ void main(){
   if(jewel>.5){opacity=1.-amt;size=coord.w*(1.-amt);}
  }
  float s=swarm;
- if(s>0.){
+  if(s>0.){
   float az=th+rot+.46*t;
   float amp=(.56+rnd*.82)*s;
   vec3 away=vec3(cos(az),.71*sin(az*2.+rnd),sin(az));
   p+=away*amp;
   p.xz=spin(p.xz,amp*1.65);
   p.y+=s*(.64*(p.y+.1)+.14*cos(th+t));
-  if(jewel<.5){tint=mix(tint,mix(vec3(1.,.48,.085),vec3(1.,.95,.8),frac),s*.85);hot+=.27*s;opacity=mix(opacity,.11+.47*blink,s);}
+  if(jewel<.5){tint=mix(tint,mix(vec3(.25,.65,1.),vec3(1.,.86,.5),frac),s*.72);hot+=.27*s;opacity=mix(opacity,.11+.47*blink,s);}
  }
  p.xz=spin(p.xz,flow*.06);
  float sc=4.4/(4.4-p.z*zoom);
@@ -175,7 +175,7 @@ void main(){
  }else{
   size*=scene.z*1.28;
   if(shift>.0)opacity+=.18*shift;
-  if(type==0.)opacityScale=.88;
+  if(type==0.)opacityScale=1.08;
  }
  float stretch=jewel>.5?1.:(1.+hot*4.);
  float pix=max(1.,size*scene.w*zoom*sc*stretch);
@@ -278,7 +278,7 @@ function backup(){
      c.globalAlpha=1-m;oval(c,xx,yy,size/2,size/2,gr)
     }else{
      c.globalAlpha=clamp((k===0?.34:.71)*(.88+sh*.34)*(1-m*.58));
-     c.fillStyle=m>.32?'#ffce71':k===0?(h>.8?'#56c888':'#00744c'):k===2?'#fff2a7':'#ffb935';
+     c.fillStyle=m>.32?'#ffce71':k===0?(h>.8?'#a7e4ff':'#557dff'):k===2?'#fff2a7':'#ffb935';
      c.fillRect(xx,yy,size*.75,size*.75)
     }
    }
