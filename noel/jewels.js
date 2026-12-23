@@ -155,7 +155,7 @@ void main(){
  float s=swarm;
   if(s>0.){
   float az=th+rot+.46*t;
-  float amp=(.56+rnd*.82)*s;
+  float amp=(.86+rnd*1.2)*s;
   vec3 away=vec3(cos(az),.71*sin(az*2.+rnd),sin(az));
   p+=away*amp;
   p.xz=spin(p.xz,amp*1.65);
@@ -270,7 +270,7 @@ function backup(){
     if(orb&&(z<0||m>.65))continue;
     x=x*(1-m)+data[i+10]*f*.79+.82*cos(a+rot)*g+sin(a+rot*2)*p*h*1.2;
     y=y*(1-m)+data[i+11]*f*.79+.82*sin(a+rot)*g+.55*cos(a+rot*2)*p*h;
-    x+=cos(a+rot)*v.scatter*h*1.3;y+=sin(a+rot)*v.scatter;
+    x+=cos(a+rot)*v.scatter*h*1.9;y+=sin(a+rot)*v.scatter*1.35;
     const size=data[i+3]*(orb?U:unit)*v.zoom,xx=C+x*U*v.zoom,yy=Y+(y+.043*z)*V*v.zoom;
     if(orb){
      c.globalCompositeOperation='source-over';const gr=c.createRadialGradient(xx-size*.16,yy-size*.19,0,xx,yy,size*.56);

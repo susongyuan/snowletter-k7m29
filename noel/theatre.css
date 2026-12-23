@@ -29,7 +29,7 @@ footer button{pointer-events:auto}
 .gold:after{content:'';position:absolute;inset:-60% -40%;background:linear-gradient(112deg,transparent 42%,#fffa 51%,transparent 60%);transform:translateX(-75%);animation:sheen 4.3s ease-in-out infinite}
 @keyframes sheen{43%,100%{transform:translateX(80%)}}
 #byline{font-size:clamp(12px,calc(3.4 * var(--f)),18px);letter-spacing:.22em;color:#ffdfa8;text-shadow:0 1px 4px #250005}
-#stageText{top:20.5%;color:#fff2d8;text-shadow:0 1px 7px #071324,0 0 24px #1c1748;letter-spacing:.07em}
+#stageText{top:15.5%;color:#fff2d8;text-shadow:0 1px 7px #071324,0 0 24px #1c1748;letter-spacing:.07em}
 #act,.paper small{font:400 15px brush,song,serif;color:#ffdb91;letter-spacing:.19em;text-shadow:0 0 12px #f6b96c88}
 #cue{white-space:pre-line;font:400 clamp(16px,calc(4.25 * var(--f)),27px)/1.72 brush,song,serif;margin-top:.42em;text-shadow:0 1px 8px #061126,0 0 20px #12245c}
 #play{bottom:max(5.4%,env(safe-area-inset-bottom));font-size:clamp(12px,calc(3.65 * var(--f)),19px);letter-spacing:.14em}
@@ -59,6 +59,6 @@ dt{color:#ffdf99}dd{color:#fff4dc;margin:0}
 #camera{position:absolute;width:1px;height:1px;opacity:.001;bottom:0;pointer-events:none}
 #stopAir{z-index:4;position:absolute;right:50%;transform:translateX(50%);top:max(2.8%,env(safe-area-inset-top));padding:0 1em;font-size:12px}
 #handCursor{position:absolute;z-index:2;pointer-events:none;border:1px solid #fff4bfba;box-shadow:0 0 13px #ffd16799;border-radius:50%;width:32px;height:32px;transform:translate(-50%,-50%)}
-@media(min-aspect-ratio:1/1){#stageText{top:16.5%}#scenery img{top:-3.8%}#mast{top:3.2%}#invitation{bottom:2.2%;gap:1.18vh}#ending{bottom:1.4%}#play{bottom:3%}#headline{font-size:.86em}}
+@media(min-aspect-ratio:1/1){#stageText{top:13.5%}#scenery img{top:-3.8%}#mast{top:3.2%}#invitation{bottom:2.2%;gap:1.18vh}#ending{bottom:1.4%}#play{bottom:3%}#headline{font-size:.86em}}
 @media(max-height:680px) and (orientation:portrait){#mast{top:9%}#invitation{bottom:2.2%}#subtitle{font-size:13px}#stageText{top:17%}nav{top:2%}nav button{height:33px;min-width:33px}}
 @media(max-height:550px){nav button{min-width:32px;height:32px;font-size:12px}#subtitle{font-size:11px}.gold{height:2.55em;font-size:13px}#invitation{bottom:1.8%}#byline{font-size:10px}#stageText #cue{font-size:13px}#act{font-size:10px}#ending{font-size:12px;bottom:.5%}#again{margin-top:.1em;height:2.2em}#stopAir{left:2%;top:auto;bottom:3%;right:auto;transform:none}#manual{padding:1.2em}#manual dl{line-height:1.6}}
