@@ -114,3 +114,39 @@
  .singer{margin:.32em 0}
  #presents #window.songCover{max-width:min(224px,49vh)}
 }
+#kitten{position:absolute;z-index:1;transform:translate(-50%,-50%);border-radius:45%;touch-action:manipulation}
+#ending{bottom:max(3.1%,env(safe-area-inset-bottom))}
+#ending #listen{min-width:8.62em;font-size:.99em;height:2.62em;letter-spacing:.085em;gap:.4em;margin-top:.74em}
+#listen span{font:1.34em Georgia;color:#ffe1ac}
+#ending #again{border:0;min-width:0;margin:.5em 0 0 .95em;padding:.28em;background:none;backdrop-filter:none;font-size:.92em;letter-spacing:.05em;color:#ebd8bd;box-shadow:none}
+#ending em{margin-left:.53em}
+#ending #listen.arrived{background:#362e45c7}
+#presents .qualities{display:flex;gap:12px;justify-content:center;margin:.67em auto .56em}
+#presents .qualities button{font-size:.81em;letter-spacing:.04em;border:1px solid #ebd39838;padding:6px 13px;color:#bcb9ce;border-radius:40px}
+#presents .qualities button[aria-pressed=true]{color:#ffe6b5;border-color:#ecbf77a3;background:#cca67124}
+#lightMode{position:absolute;bottom:20%;border:1px solid #f7db99bf;color:#ffdd9f;background:#110e22d9;z-index:2;padding:10px 17px;border-radius:33px;font-size:14px}
+#pass,.souvenir{position:relative;display:block;margin:.74em auto .45em;height:min(48vh,403px);width:auto;aspect-ratio:2/3;max-width:100%;border-radius:8px;box-shadow:0 3px 18px #010310c9}
+#pass img{position:static;display:block;width:100%;height:100%;border-radius:8px;object-fit:contain}
+#presents .souvenir{pointer-events:auto;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default;object-fit:contain}
+.ready{animation:pressed .52s both}
+@keyframes pressed{0%{transform:rotate(.5deg) scale(.95);filter:brightness(1.8)}55%{transform:rotate(-1deg) scale(1.018)}100%{transform:none;filter:brightness(1)}}
+@media(max-width:370px){
+ #filmBar{gap:3px;font-size:12px}
+ #filmBar button{padding:9px 8px}
+ #ending #again{margin-left:.52em}
+ #presents .qualities{gap:6px}
+ #presents .qualities button{padding:5px 10px}
+}
+@media(orientation:landscape){
+ #ending{align-items:center;gap:1.6vh;bottom:max(1.8%,env(safe-area-inset-bottom))}
+ #ending #again,#ending #listen{margin:0;font-size:clamp(11px,1.92vh,19px)}
+ #filmBar button{font-size:14px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #presents .qualities{margin:.21em auto;gap:.94em}
+ #presents .qualities button{padding:4px 13px}
+ #presents #window.songCover{max-width:min(200px,42vh)}
+ #pass,.souvenir{height:47vh;margin:.34em auto}
+ #filmBar{padding-top:9px}
+ #filmBar button{font-size:12px}
+}

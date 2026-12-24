@@ -2,19 +2,20 @@
 const show=$('show'),music=$('music'),fruit=$('fruit'),veil=$('veil'),manual=$('manual');
 let status='waiting',running=false,sound=true,time=0,clock=0,story=-1,localAngle=0,charge=0,pinch=0,audio=null;
 let splitLevel=0,airSpread=0,spinSpeed=0,release=-5,pan=0,holdStart=-1;
+let encoreTime=-1,stamped=false;
 let wasRunning=false,fi=-1,meteorAt=-Infinity,openedAt=54.06;
 function triggerMeteor(){
  if(!veil.hidden||clock-meteorAt<5.25||(status==='playing'&&!running))return;
  meteorAt=clock;chime(8)
 }
 const STORY=[
- [0,7.35,'Stardust','今夜，借一小片银河。'],
+ [0,7.35,'Stardust','小橙子，借你一小片银河。'],
  [8.1,14.6,'First Light','愿你的好消息，像星星一样\n一颗接一颗地亮起来。'],
  [15.1,21.8,'Jingle Bells','风一吹，铃就响。\n愿你等的事，也有回音。'],
  [22.5,30.9,'Special Delivery','圣诞老人说，雪橇有点重。\n原来是给你多装了一袋好运。'],
  [31.75,38.55,'Make a Wish','趁流星还没走远，\n许个大一点的愿望吧。'],
  [39.25,45.8,'A Sky Full of Stars','愿你去看想看的世界，\n也总有兴致，绕路去看晚霞。'],
- [46.35,51.4,'One More Thing','等一下，树里好像藏着什么……'],
+ [46.35,51.4,'One More Thing','等等，谁在树里偷偷探头？'],
  [52.25,60,'Merry Christmas','小橙子，圣诞快乐！\n愿你每天都有甜头，偶尔甜到超标。']
 ];
 const FORTUNES=[
@@ -66,6 +67,7 @@ function stagePose(time){
 function render(t){
  const v=stagePose(t);
  firmament(horizon,v);gpu(v);renderStage(v);
+ if(encoreTime>=0)drawEncore(front,v);
  fruit.hidden=v.orange<.75||v.t<52.66;
  if(!fruit.hidden){
   // Keep the hit area still while the mandarin hops and the letter bobs.
@@ -89,9 +91,11 @@ function updateWords(t){
  const a=status==='done'?1:i<0?0:ramp(0,.65,t-STORY[i][0])*(i===STORY.length-1?1:1-ramp(STORY[i][1]-.48,STORY[i][1],t));
  $('stageText').style.opacity=a;
  $('stageText').style.transform='translateY('+(1-a)*9+'px)';
- const hint=t<8?'':t<14?'轻轻滑动，转一转星河':t<22?'六枚铃铛，藏着六份惊喜':t<31?'':t<33.2?'双指张开，再慢慢合拢':t<41.4?'':t<51?'长按蓄力，松手引爆星河':t<52.6?'':t<openedAt?'轻点礼盒，帮小橙子拆开':t<openedAt+1.3?'':'点点礼盒，抽一张圣诞签';
- if($('hint').textContent!==hint)$('hint').textContent=hint;
- $('played').style.transform='scaleX('+clamp(t/60)+')'
+ const hint=t<9?'':t<13.7?'轻轻滑动，转一转星河':t<15?'':t<21.5?'试着碰一碰，树上的小金铃':t<41.8?'':t<46.25?'双指轻点，让流星落下来':t<52.66?'':t<openedAt?'帮小橙子拆开礼物':t<openedAt+1.25?'':'轻点礼盒，抽一张圣诞签';
+ if($('hint').textContent!==hint){
+  $('hint').textContent=hint;
+  if(hint&&$('hint').animate)$('hint').animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:530,easing:'ease-out'})
+ }
 }
 function unlock(){
  if(!audio)try{audio=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}

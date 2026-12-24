@@ -113,10 +113,16 @@ function drawCanopy(c,v){
   const alpha=formed*v.bells;
   if(alpha<.025)continue;
   const x=C+S*(dx+.012*sin(rot+i)),gap=T+S*(dy+.006*sin(t*1.8+i));
-  const size=S*.0275,elapsed=pulse?.bell===i?v.clock-pulse.at:5;
+  const call=i===0&&status==='done'&&encoreTime<0?.5+.5*cos(t*3):0;
+  const size=S*(.0275+.008*call),elapsed=pulse?.bell===i?v.clock-pulse.at:5;
   const swing=.11*sin(t*2.6+i*4)+.84*sin(elapsed*21)*Math.exp(-elapsed*2.4);
   halo(c,x,gap,size*2.23,'#080623',alpha*.95);
-  ringBell(c,x,gap,size,swing,alpha,i);
+  if(call>0){
+   c.save();c.globalCompositeOperation='lighter';halo(c,x,gap,S*.14,'#ff9d3f',.6*call*alpha);
+   for(let j=0;j<5;j++){const a=TAU*j/5+t*1.8;flare(c,x+size*2*cos(a),gap+size*1.6*sin(a),.52*size,call*alpha,'#ffcb70')}
+   c.restore()
+  }
+  ringBell(c,x,gap,size,swing+.33*call*sin(t*6.1),alpha,i);
   flare(c,x+size*.62,gap-size*.69,size*.88,alpha*(.54+.45*sin(t*3+i)),'#ffe8a5');
   if(alpha>.38)bellHits.push({x,y:gap,i});
  }

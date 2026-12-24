@@ -34,7 +34,7 @@ function frameGift(title,content){
 }
 function listGifts(){
  activeBell=-1;
- frameGift('六枚圣诞铃','<div id="bellsGrid">'+gifts.map(([name,desc,col],i)=>'<button data-choice="g'+i+'" style="--glow:'+col+'50;--lit:'+col+'aa">'+icon(i)+'<b>'+name+'</b><span>'+desc+'</span>'+(seen.has(i)?'<i></i>':'')+'</button>').join('')+'</div><div class="minor">已听见 '+seen.size+' / 6 枚铃声</div>')
+ frameGift('六枚圣诞铃','<div id="bellsGrid">'+gifts.map(([name,desc,col],i)=>'<button data-choice="g'+i+'" style="--glow:'+col+'50;--lit:'+col+'aa">'+icon(i)+'<b>'+name+'</b><span>'+desc+'</span>'+(seen.has(i)?'<i></i>':'')+'</button>').join('')+'</div><div class="minor">已听见 '+seen.size+' / 6 枚铃声</div>'+(encoreTime>=0?button('ticket','我的纪念票',true):''))
 }
 function stageWindow(hint=''){
  return '<button id="window" data-choice="scene" aria-label="'+(hint||gifts[activeBell][0])+'"><canvas width="800" height="465" id="mini"></canvas>'+(hint?'<span class="badge">'+hint+'</span>':'')+'</button>'
@@ -305,13 +305,76 @@ function souvenir(){
  panel.querySelector('.saveArt').src=source
 }
 function premiere(){
+ if(hasStream&&!nativeHLS)preparePlayer().catch(()=>{});
  frameGift('星空放映厅',
   '<button id="window" class="songCover" data-choice="scene" aria-label="播放圣诞星"><img alt="圣诞星片头"><span>03:02</span></button>'+
   '<p id="dedication">不止要送你一颗圣诞星，<br>还要送你一首自制版《圣诞星》</p>'+
   '<div class="singer">翻唱　<span>Sy</span></div>'+
+  (hasStream?'<div class="qualities">'+button('original','原画 1080p')+button('mobile','流畅 720p')+'</div>':'')+
   button('watch',sound?'播放 MV':'播放并开启声音',true));
- panel.querySelector('.songCover img').src=film.poster
+ panel.querySelector('.songCover img').src=film.poster;qualityLabel()
 }
+const hasStream=location.protocol!=='file:'&&!!film.dataset.hd;
+const nativeHLS=!!film.canPlayType('application/vnd.apple.mpegurl');
+let fullQuality=hasStream,player=null,playerCode=null,session=0,slowTimer=0;
+function qualityLabel(){
+ const orig=panel.querySelector('[data-choice=original]'),small=panel.querySelector('[data-choice=mobile]');
+ if(orig&&small){
+  orig.setAttribute('aria-pressed',String(fullQuality));small.setAttribute('aria-pressed',String(!fullQuality))
+ }
+ $('resolution').hidden=!hasStream;
+ $('resolution').textContent=fullQuality?'1080p':'720p';
+ $('resolution').setAttribute('aria-label',fullQuality?'切换到流畅 720p':'切换到原画 1080p')
+}
+function preparePlayer(){
+ if(window.Hls)return Promise.resolve();
+ if(!playerCode)playerCode=new Promise((resolve,reject)=>{
+  const tag=document.createElement('script');tag.src='lib/hls.light.min.js';
+  tag.onload=()=>resolve();tag.onerror=()=>{tag.remove();playerCode=null;reject(new Error('player unavailable'))};
+  document.head.appendChild(tag)
+ });
+ return playerCode
+}
+function detachPlayer(){
+ session++;hideLoader();
+ if(player){player.destroy();player=null}
+ film.pause();film.removeAttribute('src');film.load()
+}
+function mediaFailed(){
+ if(cinema.hidden)return;
+ hideLoader();$('filmProblem').hidden=false;$('filmStart').hidden=true;
+ $('lightMode').hidden=!fullQuality
+}
+function loadMovie(position=0,muted=false){
+ detachPlayer();
+ const id=session;
+ film.muted=muted;
+ $('filmProblem').hidden=$('filmStart').hidden=$('lightMode').hidden=true;
+ qualityLabel();loadIndicator();
+ function begin(){
+  if(id!==session)return;
+  if(position>0)film.addEventListener('loadedmetadata',()=>{
+   if(id===session)film.currentTime=Math.min(position,181.9)
+  },{once:true});
+  playMovie()
+ }
+ if(!fullQuality||nativeHLS){
+  film.src=fullQuality?film.dataset.hd:film.dataset.movie;begin();return
+ }
+ function attach(){
+  if(id!==session)return;
+  if(!window.Hls?.isSupported()){mediaFailed();return}
+  const h=player=new window.Hls({maxBufferLength:18,maxMaxBufferLength:30,backBufferLength:20,enableWorker:true,startPosition:position||0});
+  h.on(window.Hls.Events.ERROR,(_,err)=>{if(id===session&&err.fatal)mediaFailed()});
+  h.loadSource(film.dataset.hd);h.attachMedia(film);begin()
+ }
+ if(window.Hls)attach();
+ else preparePlayer().then(attach).catch(()=>{if(id===session)mediaFailed()})
+}
+function switchSource(){
+ const t=film.currentTime||0;fullQuality=!fullQuality;loadMovie(t,film.muted);filmControls()
+}
+$('resolution').onclick=$('lightMode').onclick=switchSource;
 let inHistory=false;
 let controlsTimer;
 function filmControls(){
@@ -328,17 +391,18 @@ function startMovie(){
  $('filmTag').textContent='《圣诞星》 · Sy';
  try{history.pushState({christmasCinema:true},'',location.href);inHistory=true}catch(_){}
  // The cover song has its own audio. Restore the tree's previous sound setting on return.
- film.muted=false;film.src=film.dataset.movie;
- playMovie()
+ loadMovie()
 }
 let loadTimer;
 function loadIndicator(){
- clearTimeout(loadTimer);
+ clearTimeout(loadTimer);clearTimeout(slowTimer);
+ slowTimer=setTimeout(()=>{if(fullQuality&&!cinema.hidden&&film.readyState<3)$('lightMode').hidden=false},6200);
  loadTimer=setTimeout(()=>{if(!cinema.hidden&&film.readyState<3&&!film.error&&$('filmStart').hidden)$('filmLoading').hidden=false},650)
 }
-function hideLoader(){clearTimeout(loadTimer);$('filmLoading').hidden=true}
+function hideLoader(){clearTimeout(loadTimer);clearTimeout(slowTimer);$('filmLoading').hidden=$('lightMode').hidden=true}
 for(const event of ['waiting','stalled'])film.addEventListener(event,loadIndicator);
 for(const event of ['playing','canplay','pause'])film.addEventListener(event,hideLoader);
+film.addEventListener('playing',()=>{$('filmProblem').hidden=$('filmStart').hidden=true});
 function playMovie(){
  $('filmStart').hidden=true;loadIndicator();
  film.play().catch(()=>{if(!cinema.hidden&&!film.error){hideLoader();$('filmStart').hidden=false}})
@@ -365,18 +429,18 @@ async function expandVideo(){
  }catch(_){}
  cinema.classList.add('large','side');resizeFilm()
 }
-function leaveCinema(viaBack=false){
+function leaveCinema(viaBack=false,complete=false){
  if(cinema.hidden)return;
  hideLoader();film.pause();filmControls();closeWide();cinema.hidden=true;
- film.removeAttribute('src');film.load();
+ detachPlayer();
  if(inHistory&&!viaBack&&history.state?.christmasCinema)history.back();
- inHistory=false;dismiss()
+ inHistory=false;dismiss();if(complete)deliverStar()
 }
 $('returnTree').onclick=()=>leaveCinema();$('filmStart').onclick=playMovie;
 $('turnFilm').onclick=toggleSide;$('expand').onclick=expandVideo;
-film.onended=()=>leaveCinema();
-$('filmProblem').onclick=()=>{$('filmProblem').hidden=true;film.load();playMovie()};
-film.onerror=()=>{hideLoader();if(!cinema.hidden){$('filmProblem').hidden=false;$('filmStart').hidden=true}};
+film.onended=()=>{if(film.currentTime>181)leaveCinema(false,true);else mediaFailed()};
+$('filmProblem').onclick=()=>loadMovie(film.currentTime||0,film.muted);
+film.onerror=()=>{if(film.error)mediaFailed()};
 window.addEventListener('popstate',()=>{if(!cinema.hidden)leaveCinema(true)});
 for(const type of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(type,()=>{
  if(!document.fullscreenElement&&!document.webkitFullscreenElement)cinema.classList.remove('side');
@@ -394,6 +458,9 @@ panel.addEventListener('click',e=>{
  if(action==='exit'){dismiss();return}
  if(action==='list'){listGifts();return}
  if(action==='repeat'){openBell(activeBell);return}
+ if(action==='original'||action==='mobile'){fullQuality=action==='original';qualityLabel();return}
+ if(action==='stamp'){stampTicket();return}
+ if(action==='ticket'){displayTicket();return}
  if(action==='watch'||(action==='scene'&&activeBell===0)){startMovie();return}
  if(action==='scene'){
   if(activeBell===1)catchStar();

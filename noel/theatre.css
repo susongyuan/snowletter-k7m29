@@ -1,6 +1,6 @@
 @font-face{font-family:script;src:url(script.woff2?v=7);font-display:swap}
-@font-face{font-family:song;src:url(winter.woff2?v=8);font-display:swap}
-@font-face{font-family:brush;src:url(brush.woff2?v=8);font-display:swap}
+@font-face{font-family:song;src:url(winter.woff2?v=9);font-display:swap}
+@font-face{font-family:brush;src:url(brush.woff2?v=9);font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 [hidden]{display:none!important}
 body,main{margin:0;background:#020615;color:#ffedc9;overflow:hidden;font-family:song,"Songti SC",STSong,serif}
@@ -37,9 +37,9 @@ footer button{pointer-events:auto}
 .paper small{font:400 14px song,serif;color:#ffdb91;letter-spacing:.19em}
 #play{bottom:max(5.4%,env(safe-area-inset-bottom));font-size:clamp(12px,calc(3.65 * var(--f)),19px);letter-spacing:.14em}
 #hint{min-height:1.6em;text-shadow:0 1px 5px #260500}
-#timeline{position:relative;width:min(61%,335px);height:1px;background:#ffebcb51;margin:1.6vh auto 0}
-#played{height:100%;background:linear-gradient(90deg,#df8b2e,#ffedbf);transform-origin:0 0}
-#played:after{content:'';float:right;width:5px;height:5px;background:#ffe79b;margin-top:-2px;transform:rotate(45deg);box-shadow:0 0 6px 1px #ffc65a}
+
+
+
 #show:not(.playing) #play{display:none}
 #fruit{position:absolute;z-index:1;transform:translate(-50%,-50%);border-radius:50%}
 #ending{bottom:max(3.45%,env(safe-area-inset-bottom));line-height:1.75;font-size:clamp(13px,min(3.7vw,2.4vh),20px);color:#ffe3bc;letter-spacing:.08em;text-shadow:0 1px 6px #061126}
@@ -65,7 +65,7 @@ dt{color:#ffdf99}dd{color:#fff4dc;margin:0}
 #veil{touch-action:pan-y}
 #act,#cue{pointer-events:none}
 #hint,#byline{color:#ffe4b9;text-shadow:0 1px 6px #01041a}
-#timeline{width:min(47%,265px);opacity:.64}
+
 #fruit{touch-action:manipulation}
 #stopAir{top:max(2%,env(safe-area-inset-top));font-size:11px;height:32px}
 @media(max-height:740px) and (orientation:portrait){
@@ -81,7 +81,7 @@ dt{color:#ffdf99}dd{color:#fff4dc;margin:0}
  #ending{display:flex}#ending em,#again{margin:0}
  #begin,#again{font-size:clamp(11px,2.1vh,20px);height:2.46em}
  #byline,#hint,#ending{font-size:clamp(11px,2vh,18px)}
- #play{bottom:max(2.1%,env(safe-area-inset-bottom))}#timeline{margin-top:.75vh}
+ #play{bottom:max(2.1%,env(safe-area-inset-bottom))}
  #stopAir{left:3.5%;top:20%;right:auto;transform:none}
 }
 @media(max-height:540px){
