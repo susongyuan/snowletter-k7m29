@@ -8,7 +8,7 @@ function fuzz(){return (rnd()+rnd()+rnd()-1.5)*.78}
 const front=$('closeup').getContext('2d'),horizon=$('horizon').getContext('2d');
 let W,H,C,T,S,D,unit;
 // Model space: the tip is (0,0,0). All three axes use the same unit.
-const cloud=[],tips=[],bells=[];
+const cloud=[],tips=[],bells=[[.041,.227],[-.131,.37],[.158,.412],[-.255,.625],[.278,.765],[-.108,.871]];
 const ice=[.46,.82,1],silver=[.9,.94,1],violet=[.62,.44,1],deep=[.16,.39,.9],gold=[1,.54,.16],warm=[1,.84,.53];
 function point(x,y,z,s,col,bri,group){
  const u=rnd(),v=rnd(),a=rnd()*TAU;
@@ -39,11 +39,7 @@ for(let l=0;l<8;l++){
   tips.push([length*cos(angle),y,length*sin(angle),rnd(),l]);
   for(let b=0;b<55;b++)at(length*(.82+.18*rnd()),angle+.055*fuzz(),y+.016*fuzz(),1.2+1.6*rnd(),rnd()<.37?warm:ice,.23+.51*rnd(),0);
  }
- // Bell anchors rotate in the same coordinate system as the branches.
- if([1,3,5,7].includes(l)){
-  const count=l===1?2:l===3?3:l===5?4:5;
-  for(let j=0;j<count;j++)bells.push([radius*.91,TAU*j/count+1.17*l,end-.033-.013*f,l]);
- }
+
 }
 for(let i=0;i<2300;i++){
  const y=rnd()*1.015;

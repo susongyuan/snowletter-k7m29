@@ -1,5 +1,5 @@
 'use strict';
-const show=$('show'),music=$('music'),fruit=$('fruit'),veil=$('veil'),secret=$('secret'),manual=$('manual');
+const show=$('show'),music=$('music'),fruit=$('fruit'),veil=$('veil'),manual=$('manual');
 let status='waiting',running=false,sound=true,time=0,clock=0,story=-1,localAngle=0,charge=0,pinch=0,audio=null;
 let splitLevel=0,airSpread=0,spinSpeed=0,release=-5,pan=0,holdStart=-1;
 let wasRunning=false,fi=-1,meteorAt=-Infinity,openedAt=54.06;
@@ -69,8 +69,8 @@ function render(t){
  fruit.hidden=v.orange<.75||v.t<52.66;
  if(!fruit.hidden){
   // Keep the hit area still while the mandarin hops and the letter bobs.
-  fruit.style.left=(C+S*.02)+'px';fruit.style.top=(T+S*.607)+'px';
-  fruit.style.width=Math.max(64,S*.528)+'px';fruit.style.height=Math.max(50,S*.39)+'px'
+  fruit.style.left=(C+S*.012)+'px';fruit.style.top=(T+S*.646)+'px';
+  fruit.style.width=Math.max(64,S*.424)+'px';fruit.style.height=Math.max(44,S*.292)+'px'
  }
  const f=document.querySelector('#scenery');
  f.style.transform='translate3d('+(Math.sin(v.rot*.65)*.9)+'%,'+(.7*cos(.3*v.t))+'%,0) scale('+(1.05+.075*v.travel+.16*v.push+.035*v.kick)+')';
@@ -89,7 +89,7 @@ function updateWords(t){
  const a=status==='done'?1:i<0?0:ramp(0,.65,t-STORY[i][0])*(i===STORY.length-1?1:1-ramp(STORY[i][1]-.48,STORY[i][1],t));
  $('stageText').style.opacity=a;
  $('stageText').style.transform='translateY('+(1-a)*9+'px)';
- const hint=t<8?'':t<14?'轻轻滑动，转一转星河':t<22?'碰一碰树上的金铃':t<31?'':t<33.2?'双指张开，再慢慢合拢':t<41.4?'':t<51?'长按蓄力，松手引爆星河':t<52.6?'':t<openedAt?'轻点礼盒，帮小橙子拆开':t<openedAt+1.3?'':'点点礼盒，抽一张圣诞签';
+ const hint=t<8?'':t<14?'轻轻滑动，转一转星河':t<22?'六枚铃铛，藏着六份惊喜':t<31?'':t<33.2?'双指张开，再慢慢合拢':t<41.4?'':t<51?'长按蓄力，松手引爆星河':t<52.6?'':t<openedAt?'轻点礼盒，帮小橙子拆开':t<openedAt+1.3?'':'点点礼盒，抽一张圣诞签';
  if($('hint').textContent!==hint)$('hint').textContent=hint;
  $('played').style.transform='scaleX('+clamp(t/60)+')'
 }
@@ -110,7 +110,7 @@ function chime(k){
  })
 }
 function sync(){
- if(!running||!sound||time>=60||document.hidden){music.pause();return}
+ if(!veil.hidden||!running||!sound||time>=60||document.hidden){music.pause();return}
  try{if(Math.abs(music.currentTime-time)>.28)music.currentTime=time}catch(e){}
  music.play().catch(()=>{})
 }
@@ -121,7 +121,7 @@ function play(on){
 }
 function start(){
  unlock();localAngle=stagePose(time).rot%TAU;status='playing';time=clock=0;story=-1;fi=-1;charge=pinch=splitLevel=spinSpeed=0;
- resetVictory();meteorAt=-Infinity;openedAt=54.06;pulse=null;release=-5;veil.hidden=manual.hidden=secret.hidden=true;chime(1);play(true);render(0)
+ resetVictory();meteorAt=-Infinity;openedAt=54.06;pulse=null;release=-5;veil.hidden=manual.hidden=true;chime(1);play(true);render(0)
 }
 $('begin').onclick=$('again').onclick=start;
 $('pause').onclick=()=>play(!running);
@@ -129,26 +129,22 @@ $('sound').onclick=()=>{
  sound=!sound;unlock();$('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',sound?'关闭音乐':'打开音乐');sync();if(sound)chime(0)
 };
 function popup(node){
+ $('presents').hidden=node!==$('presents');
  if(veil.hidden)wasRunning=running;
- veil.hidden=false;secret.hidden=node!==secret;manual.hidden=node!==manual;play(false)
+ veil.hidden=false;manual.hidden=node!==manual;play(false)
 }
 function dismiss(){
  if(veil.hidden)return;
- veil.hidden=secret.hidden=manual.hidden=true;play(wasRunning)
-}
-function fortune(){
- if(fruit.hidden)return;
- fi=(fi+1)%FORTUNES.length;const f=FORTUNES[fi];$('fortune').textContent=f[0];$('quote').textContent=f[1];
- unlock();chime(2);popup(secret)
+ if(!$('cinema').hidden){leaveCinema();return}
+ closePresents();veil.hidden=manual.hidden=$('presents').hidden=true;play(wasRunning)
 }
 fruit.onclick=()=>{
  if(time<openedAt){openedAt=time;unlock();chime(2);return}
- if(status==='done'||time>openedAt+1.06)fortune()
+ if(status==='done'||time>openedAt+1.06)openBell(5)
 };
-$('more').onclick=fortune;
-$('keep').onclick=$('close').onclick=$('touch').onclick=dismiss;
+$('close').onclick=$('touch').onclick=dismiss;
 $('help').onclick=()=>popup(manual);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented)dismiss()});
 let prev=performance.now(),endClock=0,slow=0,syncAt=0;
 function frame(ts){
  const dt=clamp((ts-prev)/1000,0,.18);prev=ts;

@@ -79,7 +79,7 @@ function explosion(c,x,y,r,time,strength){
  }
  c.restore()
 }
-function ringBell(c,x,y,r,angle,alpha){
+function ringBell(c,x,y,r,angle,alpha,i){
  c.save();c.translate(x,y);c.rotate(angle);c.scale(r,r);c.globalAlpha=alpha;
  c.strokeStyle='#ffdf9a';c.lineWidth=.068;
  c.beginPath();c.moveTo(0,-1.64);c.lineTo(0,-.82);c.stroke();
@@ -89,7 +89,7 @@ function ringBell(c,x,y,r,angle,alpha){
  [[0,'#8a4217'],[.21,'#ffc041'],[.38,'#fffee1'],[.65,'#e89b28'],[.81,'#924517'],[1,'#fff1a0']].forEach(([a,col])=>g.addColorStop(a,col));
  c.fillStyle=g;c.beginPath();c.moveTo(-.87,.58);c.bezierCurveTo(-.46,.23,-.85,-.76,0,-.78);c.bezierCurveTo(.85,-.76,.46,.23,.87,.58);c.quadraticCurveTo(0,.84,-.87,.58);c.fill();
  c.beginPath();c.moveTo(-.87,.58);c.quadraticCurveTo(0,.74,.87,.58);c.lineWidth=.12;c.strokeStyle='#ffe99a';c.stroke();
- c.fillStyle='#e04446';c.beginPath();c.moveTo(0,-.77);c.bezierCurveTo(-1.13,-1.92,-1.03,-.02,0,-.77);c.bezierCurveTo(1.13,-1.92,1.03,-.02,0,-.77);c.fill();
+ c.fillStyle=['#fb765d','#63c8ff','#9c92ff','#8be5e5','#ff96b0','#ffc355'][i];c.beginPath();c.moveTo(0,-.77);c.bezierCurveTo(-1.13,-1.92,-1.03,-.02,0,-.77);c.bezierCurveTo(1.13,-1.92,1.03,-.02,0,-.77);c.fill();
  c.restore()
 }
 function drawCanopy(c,v){
@@ -108,14 +108,16 @@ function drawCanopy(c,v){
  const top=formed*(.89+.11*cos(t*3));
  flare(c,C,T,S*(.086+.018*sin(t*2)+.067*v.flash),top,'#ffca78',.055*sin(t*.8),true);
  c.restore();
- for(const [i,[r,a,y,l]] of bells.entries()){
-  const [x,py,d]=project(r*cos(a),y,r*sin(a),rot);
-  const alpha=ramp(-.01,.057,d)*formed*v.bells;
+ // Keep six ornaments on the near face, away from the opening gift.
+ for(const [i,[dx,dy]] of bells.entries()){
+  const alpha=formed*v.bells;
   if(alpha<.025)continue;
-  const size=S*(.021+.0035*d),gap=py+size*1.37;
-  const elapsed=pulse?.bell===i?v.clock-pulse.at:5;
-  const swing=.15*sin(t*2.6+i*4)+.84*sin(elapsed*21)*Math.exp(-elapsed*2.4);
-  ringBell(c,x,gap,size,swing,alpha);
+  const x=C+S*(dx+.012*sin(rot+i)),gap=T+S*(dy+.006*sin(t*1.8+i));
+  const size=S*.0275,elapsed=pulse?.bell===i?v.clock-pulse.at:5;
+  const swing=.11*sin(t*2.6+i*4)+.84*sin(elapsed*21)*Math.exp(-elapsed*2.4);
+  halo(c,x,gap,size*2.23,'#080623',alpha*.95);
+  ringBell(c,x,gap,size,swing,alpha,i);
+  flare(c,x+size*.62,gap-size*.69,size*.88,alpha*(.54+.45*sin(t*3+i)),'#ffe8a5');
   if(alpha>.38)bellHits.push({x,y:gap,i});
  }
 }

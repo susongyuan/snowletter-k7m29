@@ -53,9 +53,9 @@ function lift(e){
   if(charge>.48){
    release=clock;pulse={x,y,h,r:S*.87,at:clock};chime(2)
   }else{
-   const bell=bellHits.find(b=>Math.hypot(x-b.x,y-b.y)<Math.max(19,.052*S));
+   const bell=nearestBell(x,y);
    pulse={x:bell?.x??x,y:bell?.y??y,h,r:bell?S*.24:S*.14,at:clock,bell:bell?.i};
-   chime(bell?3+bell.i%5:0)
+   chime(bell?3+bell.i%5:0);if(bell)openBell(bell.i)
   }
  }
  if(!pointers.size)pinching=false;
@@ -103,59 +103,137 @@ function trackVictory(isV,ts){
   victoryFired=true;cursor.classList.remove('recognising');triggerMeteor()
  }
 }
+// Coarse motion works from the first camera frames, including when the model is offline.
+const motionView=document.createElement('canvas');
+motionView.width=48;motionView.height=36;
+const motionContext=motionView.getContext('2d',{willReadFrequently:true});
+let prevPixels=null,prevCenter=null,pending=null,booting=false,retryReady=false,toastTimer;
+function tip(message){
+ const tip=$('airTip');tip.textContent=message;tip.hidden=false;
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>tip.hidden=true,3150)
+}
+function lightMotion(){
+ motionContext.drawImage(camera,0,0,48,36);
+ const rgba=motionContext.getImageData(0,0,48,36).data,old=prevPixels;prevPixels=rgba;
+ if(!old)return;
+ let n=0,sum=0,sy=0;
+ for(let i=0;i<1728;i++){
+  const p=i*4,change=Math.abs(rgba[p+1]-old[p+1])+.5*Math.abs(rgba[p]-old[p]);
+  if(change>41){n++;sum+=i%48;sy+=Math.floor(i/48)}
+ }
+ pan*=.68;airSpread=0;
+ if(n<9||n>1050){cursor.hidden=true;prevCenter=null;return}
+ const x=1-(sum/n+.5)/48,y=(sy/n+.5)/36;
+ if(prevCenter!=null)pan=clamp(pan*.5+(x-prevCenter)*13+(x-.5)*.65,-1.8,1.8);
+ prevCenter=x;
+ cursor.hidden=false;cursor.style.left=x*W+'px';cursor.style.top=y*H+'px'
+}
 function detectHand(ts){
- if(!hand||!stream)return;
- if(ts-prevHand>65&&camera.readyState>=2){
+ if(!stream)return;
+ if(ts-prevHand>(hand?80:59)&&camera.readyState>=2){
   prevHand=ts;
-  try{
+  if(!veil.hidden||(!running&&status==='playing')){
+   resetVictory();cursor.hidden=true;pan=airSpread=0;prevPixels=prevCenter=null
+  }else if(!hand){
+   try{lightMotion()}catch(_){stopAir();tip('相机画面不可用，直接滑动就能转树');return}
+  }else try{
    const points=hand.detectForVideo(camera,ts).landmarks?.[0];
-   const active=veil.hidden&&(running||status!=='playing');
-   const pose=active&&points&&poseFromLandmarks(points,camera.videoWidth/camera.videoHeight||1);
-   trackVictory(pose?.victory,ts);
-   cursor.hidden=!pose;
+   const pose=points&&poseFromLandmarks(points,camera.videoWidth/camera.videoHeight||1);
+   trackVictory(pose?.victory,ts);cursor.hidden=!pose;
    if(pose){
     cursor.style.left=pose.x*W+'px';cursor.style.top=pose.y*H+'px';
-    airSpread=pose.open;pan=pose.victory?0:clamp((pose.x-.5)*3,-1,1);
-   }else airSpread=pan=0;
-  }catch(_){stopAir();return}
+    airSpread=pose.open;pan=pose.victory?0:clamp((pose.x-.5)*3,-1,1)
+   }else airSpread=pan=0
+  }catch(_){basicOnly()}
  }
  airFrame=requestAnimationFrame(detectHand)
 }
-function stopAir(){
- airEpoch++;cancelAnimationFrame(airFrame);
- if(stream)stream.getTracks().forEach(track=>track.stop());
- stream=null;camera.srcObject=null;
+function releaseTracker(){
  if(hand)try{hand.close()}catch(_){}
- resetVictory();hand=null;airSpread=pan=0;cursor.hidden=$('stopAir').hidden=true;
- $('enable').disabled=loading=false;$('enable').textContent='开启隔空手势';notice.textContent=instructions
+ resetVictory();hand=null;airSpread=pan=0;prevPixels=prevCenter=null;cursor.hidden=true
+}
+function stopAir(){
+ airEpoch++;cancelAnimationFrame(airFrame);pending?.abort();pending=null;
+ if(stream)stream.getTracks().forEach(track=>track.stop());
+ stream=null;camera.srcObject=null;releaseTracker();
+ $('stopAir').hidden=$('retry').hidden=$('airTip').hidden=true;
+ $('enable').disabled=loading=booting=retryReady=false;$('enable').textContent='开启隔空手势';notice.textContent=instructions
+}
+function basicOnly(){
+ if(hand)releaseTracker();
+ booting=false;retryReady=true;$('retry').hidden=false;
+ $('stopAir').textContent='挥手中 ×';notice.textContent='挥手转树可用。完整手势暂未就绪，可重试或直接双指轻点星空。';
+ tip('保留了挥手转树 · 双指轻点可放流星雨')
+}
+async function asset(path,signal,expected){
+ const r=await fetch(path,{cache:'force-cache',signal});
+ if(!r.ok)throw Error('asset '+r.status);
+ const buf=await r.arrayBuffer();
+ if(buf.byteLength!==expected)throw Error('incomplete asset');
+ return buf
+}
+let building=Promise.resolve();
+async function prepareHands(id){
+ if(booting||!stream)return;
+ booting=true;retryReady=false;$('retry').hidden=true;
+ const ctrl=pending=new AbortController(),timer=setTimeout(()=>ctrl.abort(),27000);
+ const current=()=>id===airEpoch&&!!stream;
+ try{
+  const [model,[vision,resolver,binary]]=await Promise.all([
+   asset('./hands/hand_landmarker.task',ctrl.signal,7819105),
+   (async()=>{
+    const v=await import('./hands/vision.mjs');
+    const files=await v.FilesetResolver.forVisionTasks('./hands');
+    const wasm=await asset(files.wasmBinaryPath,ctrl.signal,files.wasmBinaryPath.includes('nosimd')?9379090:9514390);
+    return [v,files,wasm]
+   })()
+  ]);
+  if(!current())return;
+  const create=async()=>{
+   if(!current())return;
+   const url=URL.createObjectURL(new Blob([binary],{type:'application/wasm'}));
+   try{
+    const tracker=await vision.HandLandmarker.createFromOptions({...resolver,wasmBinaryPath:url},{
+     baseOptions:{modelAssetBuffer:new Uint8Array(model),delegate:'CPU'},runningMode:'VIDEO',numHands:1
+    });
+    if(!current()||ctrl.signal.aborted){tracker.close();return}
+    hand=tracker;prevHand=0;
+   }finally{URL.revokeObjectURL(url)}
+  };
+  await (building=building.catch(()=>{}).then(create));
+  if(!current())return;
+  if(!hand)throw Error('model timed out');
+  $('stopAir').textContent='手势中 ×';notice.textContent='张开手掌散开星光，握拳聚拢，左右移手旋转。';
+  tip('手势就绪 · 张开手掌散开，握拳聚拢')
+ }catch(_){ctrl.abort();if(current())basicOnly()}
+ finally{clearTimeout(timer);if(current()){booting=false;pending=null}}
+}
+function useMotion(){
+ $('stopAir').hidden=false;$('enable').disabled=loading=false;
+ $('stopAir').textContent='挥手中 ×';$('enable').textContent='关闭隔空手势';
+ notice.textContent='已可以左右挥手转树。正在准备张掌、握拳等完整手势。';dismiss();
+ tip('左右挥手转树 · 完整手势准备中')
 }
 async function enableAir(){
  if(loading)return;
  if(stream){stopAir();return}
  unlock();const id=++airEpoch;
- $('enable').disabled=loading=true;notice.textContent='请允许使用前置摄像头，画面只在这台设备上处理。';
+ $('enable').disabled=loading=true;notice.textContent='请允许使用前置摄像头。也可以直接点「用手指玩」。';
+ const timer=setTimeout(()=>{if(loading&&id===airEpoch){stopAir();notice.textContent='相机启动较慢，请重试或直接用手指玩。'}},15000);
  try{
-  const video=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360}},audio:false});
+  const video=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:480},height:{ideal:360},frameRate:{ideal:18}},audio:false});
   if(id!==airEpoch){video.getTracks().forEach(track=>track.stop());return}
   stream=video;camera.srcObject=stream;await camera.play();
   if(id!==airEpoch)return;
-  notice.textContent='正在准备手势识别，首次加载约 17 MB。';
-  const vision=await import('./hands/vision.mjs');
-  const resolver=await vision.FilesetResolver.forVisionTasks('./hands');
-  if(id!==airEpoch)return;
-  const tracker=await vision.HandLandmarker.createFromOptions(resolver,{
-   baseOptions:{modelAssetPath:'./hands/hand_landmarker.task',delegate:'CPU'},runningMode:'VIDEO',numHands:1
-  });
-  if(id!==airEpoch){tracker.close();return}
-  hand=tracker;prevHand=0;$('stopAir').hidden=false;
-  $('enable').disabled=loading=false;$('enable').textContent='关闭隔空手势';
-  notice.textContent='张开手掌散开星光，握拳聚拢，左右移手旋转。';
-  dismiss();airFrame=requestAnimationFrame(detectHand);
+  video.getVideoTracks()[0].onended=()=>{if(id===airEpoch){stopAir();tip('相机已关闭，仍可触屏玩')}};
+  prevHand=0;useMotion();airFrame=requestAnimationFrame(detectHand);prepareHands(id)
  }catch(_){
   if(id!==airEpoch)return;
-  stopAir();notice.textContent='暂时无法开启摄像头或识别模型。你可以直接用手指旋转、聚拢和点亮星河。'
- }
+  stopAir();notice.textContent='暂时无法开启摄像头。可以在系统浏览器里允许相机，或直接触屏玩。'
+ }finally{clearTimeout(timer)}
 }
+$('retry').onclick=()=>{if(stream&&retryReady){useMotion();prepareHands(airEpoch)}};
+
 if(location.protocol==='file:')$('airBox').hidden=true;
 $('enable').onclick=enableAir;$('stopAir').onclick=stopAir;
 for(const node of [$('touch'),$('close')])node.addEventListener('click',()=>{if(loading)stopAir()});
