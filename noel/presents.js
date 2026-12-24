@@ -1,9 +1,7 @@
 'use strict';
-// When the sender supplies the finished landscape video, set this to its MP4 path.
-const MV_SOURCE='';
 const panel=$('presents'),cinema=$('cinema'),film=$('mv');
 const gifts=[
- ['星空放映厅',MV_SOURCE?'专属 MV':'圣诞开场短片','#ed7561','M5 10h30v23H5z M5 16h30 M14 10l-4 6m12-6-4 6m12-6-4 6M17 21l8 4-8 4z'],
+ ['星空放映厅','《圣诞星》MV','#ed7561','M5 10h30v23H5z M5 16h30 M14 10l-4 6m12-6-4 6m12-6-4 6M17 21l8 4-8 4z'],
  ['摘一颗星','接住狮子座流星','#62bdff','M27 3q1 10 9 11-8 2-9 11-2-9-10-11 8-1 10-11ZM5 27l12-9m-5 11 10-8M5 35l15-11'],
  ['口袋八音盒','弹一曲圣诞歌','#b493ff','M14 29V10l17-5v20M14 16l17-5M14 29a5 4-22 1 1-10 1 5 4-22 1 1 10-1m17-4a5 4-22 1 1-10 1 5 4-22 1 1 10-1'],
  ['初雪水晶球','给小屋摇一场雪','#60dfdc','M11 29a14 14 0 1 1 18 0M10 29h20l3 6H7zM12 21l8-6 8 6m-13-2v6h10v-6M13 11h.4m13 1h.4m-3-4h.4'],
@@ -307,19 +305,12 @@ function souvenir(){
  panel.querySelector('.saveArt').src=source
 }
 function premiere(){
- frameGift('星空放映厅',stageWindow()+'<p>小橙子，第一排给你留好了。</p><div class="minor">'+(MV_SOURCE?'专属 MV':'圣诞开场短片')+'　·　12 月 25 日</div>'+button('watch',MV_SOURCE?'播放 MV':'播放开场短片',true));
- animate((c,t)=>{
-  skyWindow(c,t);c.save();c.globalCompositeOperation='lighter';
-  for(let i=0;i<27;i++){
-   const [u,b,z]=sky[i],q=(u+t*.44)%1;
-   streak(c,970*b-263*q,540*z-197+253*q,152,132,sin(PI*q))
-  }
-  halo(c,400,202,239,'#eda745',.5);c.restore();
-  c.save();c.textAlign='center';c.font='77px script';c.fillStyle='#ffedc0';c.fillText('Christmas Cinema',400,127);
-  c.strokeStyle='#ffe7b8';c.lineWidth=3;c.beginPath();c.arc(400,251,64,0,TAU);c.stroke();
-  polygon(c,[[385,220],[385,282],[431,251]],'#fff1d2');
-  c.font='33px song';c.fillText('12 月 25 日    ·    01 排    25 座',400,390);c.restore()
- })
+ frameGift('星空放映厅',
+  '<button id="window" class="songCover" data-choice="scene" aria-label="播放圣诞星"><img alt="圣诞星片头"><span>03:02</span></button>'+
+  '<p id="dedication">不止要送你一颗圣诞星，<br>还要送你一首自制版《圣诞星》</p>'+
+  '<div class="singer">翻唱　<span>Sy</span></div>'+
+  button('watch',sound?'播放 MV':'播放并开启声音',true));
+ panel.querySelector('.songCover img').src=film.poster
 }
 let inHistory=false;
 let controlsTimer;
@@ -334,14 +325,23 @@ function startMovie(){
  clearScene();
  if(stream||loading)stopAir();
  cinema.hidden=false;filmControls();$('filmProblem').hidden=$('filmStart').hidden=true;
- $('filmTag').textContent=MV_SOURCE?'圣诞 MV':'圣诞开场短片';
+ $('filmTag').textContent='《圣诞星》 · Sy';
  try{history.pushState({christmasCinema:true},'',location.href);inHistory=true}catch(_){}
- film.src=MV_SOURCE||film.dataset.preview;film.muted=!sound;
+ // The cover song has its own audio. Restore the tree's previous sound setting on return.
+ film.muted=false;film.src=film.dataset.movie;
  playMovie()
 }
+let loadTimer;
+function loadIndicator(){
+ clearTimeout(loadTimer);
+ loadTimer=setTimeout(()=>{if(!cinema.hidden&&film.readyState<3&&!film.error&&$('filmStart').hidden)$('filmLoading').hidden=false},650)
+}
+function hideLoader(){clearTimeout(loadTimer);$('filmLoading').hidden=true}
+for(const event of ['waiting','stalled'])film.addEventListener(event,loadIndicator);
+for(const event of ['playing','canplay','pause'])film.addEventListener(event,hideLoader);
 function playMovie(){
- $('filmStart').hidden=true;
- film.play().catch(()=>{if(!cinema.hidden&&!film.error)$('filmStart').hidden=false})
+ $('filmStart').hidden=true;loadIndicator();
+ film.play().catch(()=>{if(!cinema.hidden&&!film.error){hideLoader();$('filmStart').hidden=false}})
 }
 function resizeFilm(){
  filmControls();
@@ -367,7 +367,7 @@ async function expandVideo(){
 }
 function leaveCinema(viaBack=false){
  if(cinema.hidden)return;
- film.pause();filmControls();closeWide();cinema.hidden=true;
+ hideLoader();film.pause();filmControls();closeWide();cinema.hidden=true;
  film.removeAttribute('src');film.load();
  if(inHistory&&!viaBack&&history.state?.christmasCinema)history.back();
  inHistory=false;dismiss()
@@ -375,7 +375,8 @@ function leaveCinema(viaBack=false){
 $('returnTree').onclick=()=>leaveCinema();$('filmStart').onclick=playMovie;
 $('turnFilm').onclick=toggleSide;$('expand').onclick=expandVideo;
 film.onended=()=>leaveCinema();
-film.onerror=()=>{if(!cinema.hidden){$('filmProblem').hidden=false;$('filmStart').hidden=true}};
+$('filmProblem').onclick=()=>{$('filmProblem').hidden=true;film.load();playMovie()};
+film.onerror=()=>{hideLoader();if(!cinema.hidden){$('filmProblem').hidden=false;$('filmStart').hidden=true}};
 window.addEventListener('popstate',()=>{if(!cinema.hidden)leaveCinema(true)});
 for(const type of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(type,()=>{
  if(!document.fullscreenElement&&!document.webkitFullscreenElement)cinema.classList.remove('side');

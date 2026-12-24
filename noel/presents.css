@@ -96,3 +96,21 @@
 }
 @media (orientation:landscape){#cinema.quiet #filmBar{opacity:0;pointer-events:none}}
 @media(max-aspect-ratio:1/1) and (min-aspect-ratio:3/4){.filmAbove,.filmBelow{display:none!important}}
+
+#presents #window.songCover{aspect-ratio:16/9;display:block;isolation:isolate}
+.songCover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.songCover span{position:absolute;bottom:.65em;right:.72em;background:#07071db3;border-radius:5px;font:12px Georgia;color:#fff1d3;padding:4px 7px;letter-spacing:.05em}
+#presents #dedication{font:1.15em/1.68 brush,song;letter-spacing:.025em;margin:.8em -.4em .15em;color:#fff1cf;white-space:nowrap}
+.singer{font: .82em song;color:#e7cc99;display:flex;justify-content:center;align-items:center;gap:3px;margin:.84em 0 .6em}
+.singer span{font:1.86em/1 script}
+.singer:after,.singer:before{content:'';width:2.55em;height:1px;background:linear-gradient(90deg,transparent,#d1a465);margin:0 .76em}
+.singer:after{transform:rotate(180deg)}
+#filmLoading,#filmProblem{position:relative;z-index:1;max-width:88%;border-radius:28px;padding:12px 17px;background:#06091bd9;border:1px solid #eec77888;color:#fff3cd;font:15px song}
+#filmLoading{pointer-events:none}
+#filmBar{z-index:2}
+@media(max-width:365px){#presents #dedication{font-size:1.06em}}
+@media(max-height:540px) and (orientation:landscape){
+ #presents #dedication{font-size:1.1em;line-height:1.42;margin:.5em auto .26em}
+ .singer{margin:.32em 0}
+ #presents #window.songCover{max-width:min(224px,49vh)}
+}
