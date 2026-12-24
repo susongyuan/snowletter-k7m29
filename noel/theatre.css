@@ -1,6 +1,6 @@
 @font-face{font-family:script;src:url(script.woff2?v=7);font-display:swap}
-@font-face{font-family:song;src:url(winter.woff2?v=9);font-display:swap}
-@font-face{font-family:brush;src:url(brush.woff2?v=9);font-display:swap}
+@font-face{font-family:song;src:url(winter.woff2?v=10);font-display:swap}
+@font-face{font-family:brush;src:url(brush.woff2?v=10);font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 [hidden]{display:none!important}
 body,main{margin:0;background:#020615;color:#ffedc9;overflow:hidden;font-family:song,"Songti SC",STSong,serif}

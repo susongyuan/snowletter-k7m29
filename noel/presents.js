@@ -305,14 +305,14 @@ function souvenir(){
  panel.querySelector('.saveArt').src=source
 }
 function premiere(){
- if(hasStream&&!nativeHLS)preparePlayer().catch(()=>{});
+ if(hasStream&&!nativeHLS&&!keepsake.source())preparePlayer().catch(()=>{});
  frameGift('星空放映厅',
   '<button id="window" class="songCover" data-choice="scene" aria-label="播放圣诞星"><img alt="圣诞星片头"><span>03:02</span></button>'+
   '<p id="dedication">不止要送你一颗圣诞星，<br>还要送你一首自制版《圣诞星》</p>'+
   '<div class="singer">翻唱　<span>Sy</span></div>'+
   (hasStream?'<div class="qualities">'+button('original','原画 1080p')+button('mobile','流畅 720p')+'</div>':'')+
-  button('watch',sound?'播放 MV':'播放并开启声音',true));
- panel.querySelector('.songCover img').src=film.poster;qualityLabel()
+  (hasStream?keepsake.view():button('watch',sound?'播放 MV':'播放并开启声音',true)));
+ panel.querySelector('.songCover img').src=film.poster;qualityLabel();keepsake.refresh();keepsake.preheat()
 }
 const hasStream=location.protocol!=='file:'&&!!film.dataset.hd;
 const nativeHLS=!!film.canPlayType('application/vnd.apple.mpegurl');
@@ -358,6 +358,8 @@ function loadMovie(position=0,muted=false){
   },{once:true});
   playMovie()
  }
+ const local=keepsake.source();
+ if(local){film.src=local;begin();return}
  if(!fullQuality||nativeHLS){
   film.src=fullQuality?film.dataset.hd:film.dataset.movie;begin();return
  }
@@ -372,7 +374,7 @@ function loadMovie(position=0,muted=false){
  else preparePlayer().then(attach).catch(()=>{if(id===session)mediaFailed()})
 }
 function switchSource(){
- const t=film.currentTime||0;fullQuality=!fullQuality;loadMovie(t,film.muted);filmControls()
+ const t=film.currentTime||0;fullQuality=!fullQuality;keepsake.select();loadMovie(t,film.muted);filmControls()
 }
 $('resolution').onclick=$('lightMode').onclick=switchSource;
 let inHistory=false;
@@ -396,7 +398,7 @@ function startMovie(){
 let loadTimer;
 function loadIndicator(){
  clearTimeout(loadTimer);clearTimeout(slowTimer);
- slowTimer=setTimeout(()=>{if(fullQuality&&!cinema.hidden&&film.readyState<3)$('lightMode').hidden=false},6200);
+ slowTimer=setTimeout(()=>{if(fullQuality&&!cinema.hidden&&film.readyState<3)$('lightMode').hidden=false},3600);
  loadTimer=setTimeout(()=>{if(!cinema.hidden&&film.readyState<3&&!film.error&&$('filmStart').hidden)$('filmLoading').hidden=false},650)
 }
 function hideLoader(){clearTimeout(loadTimer);clearTimeout(slowTimer);$('filmLoading').hidden=$('lightMode').hidden=true}
@@ -458,7 +460,11 @@ panel.addEventListener('click',e=>{
  if(action==='exit'){dismiss();return}
  if(action==='list'){listGifts();return}
  if(action==='repeat'){openBell(activeBell);return}
- if(action==='original'||action==='mobile'){fullQuality=action==='original';qualityLabel();return}
+ if(action==='original'||action==='mobile'){fullQuality=action==='original';qualityLabel();keepsake.select();return}
+ if(action==='keepFilm'){keepsake.choose();return}
+ if(action==='plainFilm'){keepsake.download();return}
+ if(action==='helpFilm'){keepsake.help();return}
+ if(action==='linkFilm'){keepsake.copyLink();return}
  if(action==='stamp'){stampTicket();return}
  if(action==='ticket'){displayTicket();return}
  if(action==='watch'||(action==='scene'&&activeBell===0)){startMovie();return}
@@ -478,3 +484,5 @@ panel.addEventListener('click',e=>{
  else if(action.startsWith('place')){place(n);chime(3+n)}
  else if(action.startsWith('key')){if(songTimer)soundtrack();soundOn();note(n)}
 });
+
+keepsake.boot();
