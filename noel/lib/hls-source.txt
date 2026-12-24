@@ -1,0 +1,2 @@
+hls.js light, version 1.6.15
+https://github.com/video-dev/hls.js/releases/tag/v1.6.15
